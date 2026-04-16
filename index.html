@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFR Fuel Pin Radial Heat Transfer Tool</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    :root {
+        --bg: #f4f6f8;
+        --text: #222;
+        --header-bg: #1f3a5f;
+        --header-text: #ffffff;
+        --panel-bg: #ffffff;
+        --panel-shadow: rgba(0,0,0,0.08);
+        --heading: #1f3a5f;
+        --input-bg: #ffffff;
+        --input-border: #c8d0d8;
+        --button-bg: #1f3a5f;
+        --button-hover: #2a4c78;
+        --result-bg: #f8fafc;
+        --result-border: #dde5ec;
+        --footer: #555;
+        --status-info-bg: #eef4fb;
+        --status-info-text: #1f3a5f;
+        --status-info-border: #cdddf0;
+        --status-warning-bg: #fff4e5;
+        --status-warning-text: #8a5a00;
+        --status-warning-border: #f2d19c;
+        --status-error-bg: #fdecec;
+        --status-error-text: #a12b2b;
+        --status-error-border: #f1b5b5;
+    }
+
+    body.dark {
+        --bg: #12161c;
+        --text: #e8edf3;
+        --header-bg: #0d1117;
+        --header-text: #f5f7fa;
+        --panel-bg: #1b222c;
+        --panel-shadow: rgba(0,0,0,0.35);
+        --heading: #9fc2ff;
+        --input-bg: #11161d;
+        --input-border: #3a4654;
+        --button-bg: #2d5ea8;
+        --button-hover: #3c74c7;
+        --result-bg: #151b22;
+        --result-border: #2e3946;
+        --footer: #aab4bf;
+        --status-info-bg: #162334;
+        --status-info-text: #b8d5ff;
+        --status-info-border: #2b4668;
+        --status-warning-bg: #332816;
+        --status-warning-text: #ffd38a;
+        --status-warning-border: #6b5230;
+        --status-error-bg: #351d1d;
+        --status-error-text: #ffb4b4;
+        --status-error-border: #6e3a3a;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        transition: background 0.25s ease, color 0.25s ease;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    header {
+        background: var(--header-bg);
+        color: var(--header-text);
+        text-align: center;
+        padding: 14px 18px;
+        font-size: 24px;
+        font-weight: bold;
+        position: relative;
+        letter-spacing: 0.2px;
+    }
+
+    .theme-toggle {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: normal;
+    }
+
+    .theme-toggle input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .main {
+        display: grid;
+        grid-template-columns: 0.88fr 1.12fr;
+        gap: 14px;
+        padding: 14px;
+        min-height: calc(100vh - 92px);
+    }
+
+    .panel {
+        background: var(--panel-bg);
+        padding: 14px;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px var(--panel-shadow);
+        overflow: hidden;
+        transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .inputs-panel {
+        overflow: auto;
+        padding-right: 10px;
+    }
+
+    .results-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    h2 {
+        margin: 0 0 10px 0;
+        font-size: 22px;
+        color: var(--heading);
+    }
+
+    h3 {
+        margin: 0 0 8px 0;
+        font-size: 16px;
+        color: var(--heading);
+    }
+
+    .form-group {
+        margin-bottom: 10px;
+    }
+
+    label {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: var(--heading);
+    }
+
+    .input-row {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 10px;
+        align-items: center;
+    }
+
+    input[type="number"],
+    select {
+        width: 100%;
+        padding: 8px 9px;
+        font-size: 14px;
+        border: 1px solid var(--input-border);
+        border-radius: 8px;
+        background: var(--input-bg);
+        color: var(--text);
+    }
+
+    input[type="range"] {
+        width: 100%;
+        cursor: pointer;
+    }
+
+    input:disabled,
+    select:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .geometry-box,
+    .mode-box,
+    .equations-box {
+        margin-top: 8px;
+        padding: 10px 11px;
+        border: 1px solid var(--result-border);
+        border-radius: 10px;
+        background: var(--result-bg);
+    }
+
+    .mode-box ul,
+    .equations-box ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 8px;
+        padding: 11px;
+        background: var(--button-bg);
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: var(--button-hover);
+    }
+
+    .status-box {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        min-height: 46px;
+    }
+
+    .status-box ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .status-box li + li {
+        margin-top: 4px;
+    }
+
+    .status-info {
+        background: var(--status-info-bg);
+        color: var(--status-info-text);
+        border: 1px solid var(--status-info-border);
+    }
+
+    .status-warning {
+        background: var(--status-warning-bg);
+        color: var(--status-warning-text);
+        border: 1px solid var(--status-warning-border);
+    }
+
+    .status-error {
+        background: var(--status-error-bg);
+        color: var(--status-error-text);
+        border: 1px solid var(--status-error-border);
+    }
+
+    .geometry-preview-wrap {
+        display: grid;
+        grid-template-columns: minmax(320px, 1.08fr) minmax(260px, 0.92fr);
+        gap: 12px;
+        align-items: stretch;
+        margin-bottom: 2px;
+    }
+
+    .results-side-stack {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 12px;
+        min-height: 100%;
+    }
+
+    .canvas-container {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .canvas-box {
+        min-height: 266px;
+        border: 1px solid var(--result-border);
+        border-radius: 12px;
+        background: var(--result-bg);
+        padding: 8px;
+    }
+
+    .plot-wrap {
+        position: relative;
+        width: min(100%, 270px);
+        aspect-ratio: 1 / 1;
+        margin: 0 auto;
+    }
+
+    #tempCanvas,
+    #overlayCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        border-radius: 6px;
+    }
+
+    #overlayCanvas {
+        pointer-events: auto;
+    }
+
+    .hover-box {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(12px, -12px);
+        background: rgba(0, 0, 0, 0.78);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.35);
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 11px;
+        line-height: 1.35;
+        display: none;
+        white-space: nowrap;
+        z-index: 5;
+    }
+
+    .scale-box {
+        padding: 6px 8px;
+        padding: 6px 8px;
+        border: 1px solid var(--result-border);
+        border-radius: 10px;
+        background: var(--result-bg);
+    }
+
+    #colorBar {
+        width: 100%;
+        height: 16px;
+        display: block;
+        border-radius: 999px;
+    }
+
+    .scale-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .output-box {
+        margin-top: 2px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        align-items: start;
+    }
+
+
+    .analysis-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 2px;
+    }
+
+    .analysis-grid .chart-card {
+        width: 100%;
+        max-width: 980px;
+        justify-self: center;
+    }
+
+    .chart-card {
+        background: var(--result-bg);
+        border: 1px solid var(--result-border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        min-height: 0;
+    }
+
+    #profileCanvas {
+        height: 230px;
+    }
+
+    #deltaBarCanvas {
+        height: 138px;
+    }
+
+    .chart-title {
+        font-size: 15px;
+        font-weight: bold;
+        color: var(--heading);
+        margin-bottom: 6px;
+    }
+
+    .chart-canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 8px;
+    }
+
+    .result-item {
+        background: var(--result-bg);
+        border: 1px solid var(--result-border);
+        border-radius: 10px;
+        padding: 12px 12px;
+        font-size: 14px;
+        line-height: 1.35;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .result-section {
+        grid-column: 1 / -1;
+        background: transparent;
+        border: none;
+        padding: 4px 0 0 2px;
+        font-size: 16px;
+        font-weight: bold;
+        color: var(--heading);
+    }
+
+    .result-label {
+        font-weight: bold;
+        color: var(--heading);
+    }
+
+    .warning-text {
+        color: #d9534f;
+        font-weight: bold;
+    }
+
+    .status-card {
+        grid-column: span 2;
+        align-items: flex-start;
+    }
+
+    footer {
+        text-align: center;
+        font-size: 12px;
+        padding: 4px 5px 8px 5px;
+        color: var(--footer);
+    }
+
+    @media (max-width: 1380px) {
+        .geometry-preview-wrap,
+        .analysis-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .output-box {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 1120px) {
+        .output-box {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .status-card {
+            grid-column: span 2;
+        }
+    }
+
+    @media (max-width: 900px) {
+        body {
+            overflow: auto;
+        }
+
+        .main {
+            grid-template-columns: 1fr;
+            min-height: auto;
+        }
+
+        .inputs-panel,
+        .results-panel {
+            overflow: visible;
+        }
+
+        .theme-toggle {
+            position: static;
+            transform: none;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        header {
+            padding-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .output-box {
+            grid-template-columns: 1fr;
+        }
+
+        .status-card {
+            grid-column: span 1;
+        }
+    }
+
+.result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.result-label {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.result-value {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.result-item.full-width {
+    grid-column: 1 / -1;
+}
+
+
+    .chart-card {
+        margin-top: 10px;
+        border: 1px solid var(--result-border);
+        border-radius: 8px;
+        background: var(--result-bg);
+        padding: 10px 12px;
+    }
+
+    .chart-title {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        font-weight: bold;
+        color: var(--heading);
+    }
+
+    .chart-subtitle {
+        margin: 0 0 8px 0;
+        font-size: 11px;
+        color: var(--footer);
+    }
+
+    #kCanvas {
+        width: 100%;
+        max-width: 100%;
+        height: 220px;
+        display: block;
+        border-radius: 6px;
+        background: transparent;
+    }
+
+
+.key-results{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px;}
+.key-card{background:linear-gradient(135deg,#1f3a5f,#2d5ea8);color:#fff;border-radius:10px;padding:10px;text-align:center;}
+.key-title{font-size:12px;opacity:.8;}
+.key-value{font-size:18px;font-weight:bold;}
+
+
+    .results-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--result-border);
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(45,94,168,0.16), rgba(31,58,95,0.10));
+    }
+
+    .results-hero-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .results-hero-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--heading);
+    }
+
+    .results-hero-subtitle {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--footer);
+    }
+
+    .micro-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--result-border);
+        background: var(--result-bg);
+        color: var(--heading);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .canvas-box {
+        position: relative;
+        min-height: 282px;
+    }
+
+    .figure-caption {
+        margin-top: 8px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--footer);
+        line-height: 1.45;
+    }
+
+    .hover-instruction {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--status-info-border);
+        background: var(--status-info-bg);
+        color: var(--status-info-text);
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    .section-note {
+        margin-top: -2px;
+        margin-bottom: 8px;
+        font-size: 12px;
+        color: var(--footer);
+        line-height: 1.45;
+    }
+
+    .output-box {
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .result-item {
+        padding: 12px 14px;
+        border-radius: 12px;
+    }
+
+    .result-section {
+        margin-top: 6px;
+        padding-top: 8px;
+        border-top: 1px solid var(--result-border);
+    }
+
+    .result-item.status-card,
+    .result-item.full-width {
+        min-height: 52px;
+    }
+
+    .key-results {
+        margin-bottom: 12px;
+    }
+
+    .key-card {
+        box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+    }
+
+    @media (max-width: 1380px) {
+        .output-box {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .results-hero {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .output-box {
+            grid-template-columns: 1fr;
+        }
+    }
+
+
+.results-details-panel{
+    margin-top: 4px;
+    padding: 14px;
+    border: 1px solid var(--result-border);
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--panel-bg), rgba(255,255,255,0.01));
+}
+
+.results-details-header{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    margin-bottom: 8px;
+}
+
+.results-details-title{
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--heading);
+}
+
+.results-details-subtitle{
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--footer);
+}
+
+.output-box{
+    margin-top: 10px;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.result-section{
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--result-border);
+}
+
+.result-section:first-child{
+    margin-top: 0;
+}
+
+@media (max-width: 1380px){
+    .output-box{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px){
+    .output-box{
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.scenario-strip{
+    display:grid;
+    grid-template-columns: repeat(5, minmax(0,1fr));
+    gap:10px;
+    margin: 0 0 12px 0;
+}
+.scenario-chip{
+    background: var(--result-bg);
+    border: 1px solid var(--result-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    min-height: 64px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.scenario-chip-label{
+    font-size:11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--footer);
+    margin-bottom: 4px;
+}
+.scenario-chip-value{
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--heading);
+    line-height: 1.3;
+}
+
+.results-group{
+    grid-column: 1 / -1;
+    border: 1px solid var(--result-border);
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--result-bg), rgba(255,255,255,0.01));
+    overflow: hidden;
+}
+.results-group summary{
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    color: var(--heading);
+    font-size: 15px;
+    font-weight: 700;
+    border-bottom: 1px solid transparent;
+}
+.results-group[open] summary{
+    border-bottom-color: var(--result-border);
+}
+.results-group summary::-webkit-details-marker{
+    display:none;
+}
+.results-group summary::after{
+    content: "▾";
+    font-size: 14px;
+    color: var(--footer);
+}
+.results-group:not([open]) summary::after{
+    content: "▸";
+}
+.results-group-body{
+    padding: 12px;
+    display:grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 12px;
+}
+.results-group .result-item{
+    margin: 0;
+}
+.section-note{
+    margin-bottom: 12px;
+}
+
+@media (max-width: 1380px){
+    .scenario-strip{
+        grid-template-columns: repeat(3, minmax(0,1fr));
+    }
+    .results-group-body{
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+}
+@media (max-width: 900px){
+    .scenario-strip{
+        grid-template-columns: 1fr 1fr;
+    }
+    .results-group-body{
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.safety-banner{
+    display:grid;
+    grid-template-columns: 1.2fr 0.8fr 0.8fr;
+    gap: 12px;
+    margin: 0 0 12px 0;
+}
+.safety-card{
+    border: 1px solid var(--result-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: var(--result-bg);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+.safety-card.primary{
+    background: linear-gradient(135deg, rgba(45,94,168,0.16), rgba(31,58,95,0.10));
+}
+.safety-label{
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--footer);
+    margin-bottom: 6px;
+}
+.safety-value{
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--heading);
+    line-height: 1.2;
+}
+.safety-subtext{
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--footer);
+}
+.safety-ok .safety-value{
+    color: #5ad18a;
+}
+.safety-warning .safety-value{
+    color: #ffb86b;
+}
+.insight-box{
+    margin: 0 0 12px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--result-border);
+    background: linear-gradient(135deg, rgba(159,194,255,0.10), rgba(255,255,255,0.02));
+}
+.insight-title{
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--footer);
+    margin-bottom: 6px;
+}
+.insight-text{
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--heading);
+    line-height: 1.5;
+}
+.assumptions-footer{
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--result-border);
+    font-size: 12px;
+    color: var(--footer);
+    line-height: 1.45;
+}
+@media (max-width: 1380px){
+    .safety-banner{
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.mode-help{
+    margin: 0 0 12px 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--result-border);
+    background: var(--result-bg);
+    color: var(--footer);
+    font-size: 12px;
+    line-height: 1.45;
+}
+.mode-help strong{ color: var(--heading); }
+.action-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin: 0 0 12px 0;
+}
+.secondary-button{
+    width:auto;
+    margin-top:0;
+    padding:9px 12px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:700;
+    background:transparent;
+    color:var(--heading);
+    border:1px solid var(--result-border);
+}
+.secondary-button:hover{ background: var(--result-bg); }
+.insight-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+    margin-bottom: 12px;
+}
+.compare-card{
+    border: 1px solid var(--result-border);
+    border-radius: 14px;
+    background: var(--result-bg);
+    padding: 12px 14px;
+}
+.compare-title{
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--footer);
+    margin-bottom: 8px;
+}
+.compare-line{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:6px 0;
+    border-top:1px dashed rgba(255,255,255,0.06);
+    font-size:13px;
+}
+.compare-line:first-of-type{ border-top:none; padding-top:0; }
+.compare-value{ font-weight:700; color:var(--heading); white-space:nowrap; }
+.chart-two-col{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:12px;
+}
+.chart-legend{
+    margin-top:6px;
+    font-size:11px;
+    color:var(--footer);
+    line-height:1.4;
+}
+.assumptions-footer{
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--result-border);
+    font-size: 12px;
+    color: var(--footer);
+    line-height: 1.45;
+}
+@media (max-width: 1200px){
+    .insight-grid, .chart-two-col{ grid-template-columns:1fr; }
+}
+
+.gap-note {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+    max-width: 100%;
+}
+</style>
+</head>
+
+<body class="dark">
+
+<header>
+    SFR Fuel Pin Radial Heat Transfer Tool
+    <div class="theme-toggle">
+        <span>Dark Mode</span>
+        <input type="checkbox" id="themeSwitch" checked onchange="toggleTheme()">
+    </div>
+</header>
+
+<div class="main">
+
+    <div class="panel inputs-panel">
+        <h2>Inputs</h2>
+
+        <div class="form-group">
+            <label for="linearPower">Linear Power [W/cm]</label>
+            <div class="input-row">
+                <input type="number" id="linearPower" min="0" max="1000" step="1" value="200">
+                <input type="range" id="linearPowerSlider" min="0" max="1000" step="1" value="200">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="coolantTemp">Coolant Temperature [°C]</label>
+            <div class="input-row">
+                <input type="number" id="coolantTemp" min="0" max="1200" step="1" value="400">
+                <input type="range" id="coolantTempSlider" min="0" max="1200" step="1" value="400">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="fuelType">Fuel Type</label>
+            <select id="fuelType">
+                <option value="MOX">MOX</option>
+                <option value="Metallic U">Metallic U</option>
+                <option value="UO2">UO2</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="bondType">Bond/Gap Layer</label>
+            <select id="bondType" onchange="updateBondThicknessMode(); validateLive();">
+                <option value="Na-Bond">Na-Bond</option>
+                <option value="He-Bond">He-Bond</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="claddingType">Cladding Type</label>
+            <select id="claddingType">
+                <option value="SS316">SS316</option>
+                <option value="Zircalloy">Zircalloy</option>
+                <option value="HT9">HT9</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="coolantType">Coolant Type</label>
+            <select id="coolantType">
+                <option value="Sodium">Sodium</option>
+                <option value="Water">Water</option>
+                <option value="Helium">Helium</option>
+            </select>
+        </div>
+
+        <div class="geometry-box">
+            <h3>Geometry [m]</h3>
+
+            <div class="form-group">
+                <label for="fuelRadius">Fuel Radius</label>
+                <div class="input-row">
+                    <input type="number" id="fuelRadius" min="0.001" max="0.01" step="0.0001" value="0.003">
+                    <input type="range" id="fuelRadiusSlider" min="0.001" max="0.01" step="0.0001" value="0.003">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="bondThicknessMode">Bond Thickness Mode</label>
+                <select id="bondThicknessMode" onchange="updateBondThicknessMode(); validateLive();">
+                    <option value="recommended">Recommended</option>
+                    <option value="user-defined">User-defined</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="bondThickness">Bond Thickness</label>
+                <div class="input-row">
+                    <input type="number" id="bondThickness" min="0.00001" max="0.0015" step="0.00001" value="0.00010">
+                    <input type="range" id="bondThicknessSlider" min="0.00001" max="0.0015" step="0.00001" value="0.00010">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cladThickness">Cladding Thickness</label>
+                <div class="input-row">
+                    <input type="number" id="cladThickness" min="0.0001" max="0.002" step="0.00001" value="0.00060">
+                    <input type="range" id="cladThicknessSlider" min="0.0001" max="0.002" step="0.00001" value="0.00060">
+                </div>
+            </div>
+        </div>
+
+        <div class="mode-box">
+<label for="modelModeSelect">Select Mode</label>
+<select id="modelModeSelect">
+<option value="mode1">Mode 1 (constant k)</option>
+<option value="mode2">Mode 2 (k(T))</option>
+<option value="mode3">Mode 3 (cosine axial power)</option>
+<option value="mode4">Mode 4 (burnup effects on fuel k and gap conductance)</option>
+</select>
+
+            <h3>Model Mode</h3>
+            <ul>
+                <li>Mode 1: constant thermal conductivity</li>
+                <li>Mode 2: temperature-dependent thermal conductivity<br><span style="font-size:12px;opacity:0.9;">Mode 2 assumptions: MOX uses fixed X = 0.02; UO₂ uses Eq. (2.21) directly with Kelvin-based correlation.</span></li>
+                <li>Mode 3: cosine axial power shape<br><span style="font-size:12px;opacity:0.9;">Entered linear power is treated as peak q′ at core midplane, with local q′(z)=q′<sub>peak</sub> cos(π z/H), using z/H from -0.5 to 0.5.</span></li>
+                <li>Mode 4: burnup effects on fuel thermal conductivity and gap conductance<br><span style="font-size:12px;opacity:0.9;">Uses k<sub>fuel,eff</sub>(T,Bu)=k(T)·f<sub>bu</sub>(Bu), with burnup-dependent gap/bond heat transfer.</span></li>
+            </ul>
+        </div>
+
+
+        
+        <div class="form-group" id="burnupGroup">
+            <label for="burnup">Burnup [GWd/tHM]</label>
+            <div class="input-row">
+                <input type="number" id="burnup" min="0" max="120" step="1" value="0">
+                <input type="range" id="burnupSlider" min="0" max="120" step="1" value="0">
+            </div>
+        </div>
+
+        <div class="form-group" id="axialPositionGroup">
+            <label for="axialPos">Axial Position, z/H [-]</label>
+            <div class="input-row">
+                <input type="number" id="axialPos" min="-0.5" max="0.5" step="0.01" value="0.00">
+                <input type="range" id="axialPosSlider" min="-0.5" max="0.5" step="0.01" value="0.00">
+            </div>
+        </div>
+
+        <button onclick="calculateAndDisplay()">Calculate</button>
+
+        <div id="statusBox" class="status-box status-info">
+            <ul><li>Inputs are valid.</li></ul>
+        </div>
+    </div>
+
+    <div class="panel results-panel">
+        <h2>Results</h2>
+
+<div class="scenario-strip">
+    <div class="scenario-chip"><div class="scenario-chip-label">Fuel</div><div class="scenario-chip-value" id="scenario_fuel">--</div></div>
+    <div class="scenario-chip"><div class="scenario-chip-label">Bond / Gap</div><div class="scenario-chip-value" id="scenario_bond">--</div></div>
+    <div class="scenario-chip"><div class="scenario-chip-label">Cladding</div><div class="scenario-chip-value" id="scenario_clad">--</div></div>
+    <div class="scenario-chip"><div class="scenario-chip-label">Coolant</div><div class="scenario-chip-value" id="scenario_coolant">--</div></div>
+    <div class="scenario-chip"><div class="scenario-chip-label">Mode</div><div class="scenario-chip-value" id="scenario_mode">--</div></div>
+</div>
+
+<div class="mode-help" id="modeHelpBox"><strong>Mode overview:</strong> Baseline constant-conductivity model with uniform radial heat transfer.</div>
+<div class="action-row"><button class="secondary-button" onclick="exportDashboardPNG()">Export dashboard as PDF/print</button><button class="secondary-button" onclick="exportSummaryTXT()">Export summary (.txt)</button></div>
+<div class="results-hero">
+    <div class="results-hero-text">
+        <div class="results-hero-title">Interactive thermal visualization</div>
+        <div class="results-hero-subtitle">Use the charts to compare temperature gradients, conductivity trends, axial shape effects, and burnup-driven changes in a single view.</div>
+    </div>
+    <div class="micro-badge"></div>
+</div>
+<div class="key-results">
+<div class="key-card"><div class="key-title">Centerline</div><div class="key-value" id="key_center">--</div></div>
+<div class="key-card"><div class="key-title" id="key_k_label">Solver k used</div><div class="key-value" id="key_k">--</div></div>
+<div class="key-card"><div class="key-title">ΔT Fuel</div><div class="key-value" id="key_dt">--</div></div>
+<div class="key-card"><div class="key-title">Gap</div><div class="key-value" id="key_gap">--</div></div>
+</div>
+
+
+        <div class="geometry-preview-wrap">
+            <div class="canvas-container">
+                <div class="canvas-box">
+                    <div class="plot-wrap" id="plotWrap">
+                        <canvas id="tempCanvas" width="360" height="360"></canvas>
+                        <canvas id="overlayCanvas" width="360" height="360"></canvas>
+                        <div id="hoverBox" class="hover-box"></div>
+                    </div>
+                </div>
+                <div class="figure-caption">Cross-sectional thermal map of the fuel pin at the current operating condition.</div>
+                <div class="hover-instruction"><strong>Tip:</strong> Hover over the cross-sectional map to read the local region, radius, and temperature at any point from centerline to cladding.</div>
+
+                <div class="scale-box">
+                    <canvas id="colorBar" width="360" height="20"></canvas>
+                    <div class="scale-labels">
+                        <span id="TminLabel">--</span>
+                        <span id="TmaxLabel">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-side-stack">
+                <div class="equations-box">
+                    <h3>Model Equations</h3>
+                    <ul>
+                        <li>ΔT<sub>conv</sub> = q′ / (2π r<sub>co</sub> h)</li>
+                        <li>ΔT<sub>clad</sub> = q′ ln(r<sub>co</sub> / r<sub>ci</sub>) / (2π k<sub>clad</sub>)</li>
+                        <li>ΔT<sub>fuel</sub> = q′ / (4π k<sub>fuel</sub>)</li>
+                        <li>Mode 3: q′(z) = q′<sub>peak</sub> cos(π z/H), with z/H ∈ [-0.5, 0.5]</li>
+                        <li>Mode 4: k<sub>fuel,eff</sub>(T,Bu)=k(T)·f<sub>bu</sub>(Bu), and gap/bond heat transfer is updated using burnup-dependent gap conductance.</li>
+                    </ul>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-title">ΔT Breakdown by Layer</div><div class="chart-subtitle">Relative contribution of each thermal resistance to the total temperature rise.</div>
+                    <canvas id="deltaBarCanvas" class="chart-canvas" width="640" height="140"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="analysis-grid">
+            <div class="chart-card">
+                <div class="chart-title">Radial Temperature Profile, T(r)</div><div class="chart-subtitle">Mode 1 uses the exact parabolic constant-k fuel profile; Modes 2–4 use the same parabolic form as a consistent engineering visualization.</div>
+                <canvas id="profileCanvas" class="chart-canvas" width="640" height="200"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Fuel Thermal Conductivity, k(T)</div>
+                <div class="chart-subtitle">Temperature-dependent conductivity for the selected fuel. The marker and key card report the exact conductivity value used by the solver in the active mode.</div>
+                <canvas id="kCanvas" class="chart-canvas" width="640" height="220"></canvas><div class="chart-legend">Solid line: base k(T). Dashed line in Mode 4: burnup-corrected k_eff(T,Bu). Marker and key card: exact conductivity used by the solver. Horizontal dashed line: Mode 1 constant k.</div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Axial Power Shape, q′(z)</div>
+                <div class="chart-subtitle">Cosine shape used in Mode 3, with the selected z/H marked on the curve</div>
+                <canvas id="axialCanvas" class="chart-canvas" width="640" height="220"></canvas><div class="chart-legend">Cosine axial shape used in Mode 3. Marker shows the currently selected z/H.</div>
+            </div>
+        </div>
+
+        
+<div class="insight-grid">
+    <div class="compare-card">
+        <div class="compare-title">What changed relative to simpler models</div>
+        <div id="comparePanel">
+            <div class="compare-line"><span>Mode 1 reference</span><span class="compare-value">--</span></div>
+        </div>
+    </div>
+    <div class="compare-card">
+        <div class="compare-title">Resistance split</div>
+        <div id="resistancePanel">
+            <div class="compare-line"><span>Fuel</span><span class="compare-value">--</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="chart-two-col">
+    <div class="chart-card">
+        <div class="chart-title">Centerline Temperature vs Burnup</div>
+        <div class="chart-subtitle">Trend preview using the current selections; most informative for Mode 4.</div>
+        <canvas id="burnupTrendCanvas" class="chart-canvas" width="640" height="250"></canvas>
+        <div class="chart-legend">Solid line: predicted centerline temperature across burnup. Marker: current burnup selection.</div>
+    </div>
+    <div class="compare-card">
+        <div class="compare-title">Automatic interpretation</div>
+        <div class="insight-text" id="autoConclusion">--</div>
+        <div class="compare-title" style="margin-top:14px;">Sensitivity snapshot</div>
+        <div class="sensitivity-note" id="sensitivitySummary">--</div>
+    </div>
+</div>
+
+<div class="results-details-panel">
+            <div class="results-details-header">
+                <div class="results-details-title">Detailed numerical results</div>
+                <div class="results-details-subtitle">Organized summaries for temperatures, thermal resistances, axial context, burnup state, geometry, and safety.</div>
+            </div>
+            <div class="section-note">Numerical outputs below summarize the currently selected mode and operating condition.</div>
+        <div class="output-box" id="results">
+            <div class="result-section">Temperatures</div>
+            <div class="result-item">--</div>
+        </div>
+        </div>
+        <div class="assumptions-footer">Engineering simplified model for comparative thermal analysis; this tool is not a full fuel performance code.</div>
+    </div>
+
+</div>
+
+<footer>
+    Editor: Reem Alnuaimi
+</footer>
+
+<script>
+    let lastPlotState = null;
+
+    const COLOR_STOPS = [
+        { pos: 0.0, rgb: [21, 101, 192] },
+        { pos: 0.5, rgb: [255, 238, 88] },
+        { pos: 1.0, rgb: [183, 28, 28] }
+    ];
+
+    function lerp(a, b, t) {
+        return a + (b - a) * t;
+    }
+
+    function interpolateColor(stops, x) {
+        x = Math.max(0, Math.min(1, x));
+
+        for (let i = 0; i < stops.length - 1; i++) {
+            const s0 = stops[i];
+            const s1 = stops[i + 1];
+
+            if (x >= s0.pos && x <= s1.pos) {
+                const local = (x - s0.pos) / (s1.pos - s0.pos);
+                return [
+                    Math.round(lerp(s0.rgb[0], s1.rgb[0], local)),
+                    Math.round(lerp(s0.rgb[1], s1.rgb[1], local)),
+                    Math.round(lerp(s0.rgb[2], s1.rgb[2], local))
+                ];
+            }
+        }
+
+        return stops[stops.length - 1].rgb;
+    }
+
+    function getCoolantProperties(type) {
+        return {
+            type: type,
+            h: {
+                "Sodium": 50000,
+                "Water": 30000,
+                "Helium": 3000
+            }[type]
+        };
+    }
+
+    function getCladdingProperties(type) {
+        return {
+            type: type,
+            k: {
+                "SS316": 20,
+                "Zircalloy": 17,
+                "HT9": 28
+            }[type]
+        };
+    }
+
+    function getBondProperties(type) {
+        return {
+            type: type,
+            k: {
+                "Na-Bond": 62,
+                "He-Bond": 0.25
+            }[type]
+        };
+    }
+
+    function getFuelProperties(type) {
+        return {
+            "MOX": { type: "MOX", k: 2.5, tmeltC: 2750 },
+            "Metallic U": { type: "Metallic U", k: 15, tmeltC: 1200 },
+            "UO2": { type: "UO2", k: 3.0, tmeltC: 2800 }
+        }[type];
+    }
+
+    function getRecommendedBondThickness(bondType) {
+        return {
+            "Na-Bond": 0.0001,
+            "He-Bond": 0.0001
+        }[bondType];
+    }
+
+    function linkSliderAndInput(inputId, sliderId) {
+        const input = document.getElementById(inputId);
+        const slider = document.getElementById(sliderId);
+
+        slider.addEventListener("input", () => {
+            input.value = slider.value;
+            validateLive();
+        });
+
+        input.addEventListener("input", () => {
+            slider.value = input.value;
+            validateLive();
+        });
+    }
+
+    function setStatus(messages, type) {
+        const box = document.getElementById("statusBox");
+        box.className = "status-box";
+
+        if (type === "warning") {
+            box.classList.add("status-warning");
+        } else if (type === "error") {
+            box.classList.add("status-error");
+        } else {
+            box.classList.add("status-info");
+        }
+
+        if (!Array.isArray(messages)) {
+            messages = [messages];
+        }
+
+        box.innerHTML = `<ul>${messages.map(message => `<li>${message}</li>`).join("")}</ul>`;
+    }
+
+    
+    function updateModeUI() {
+        const mode = document.getElementById("modelModeSelect").value;
+        const axialGroup = document.getElementById("axialPositionGroup");
+        const burnupGroup = document.getElementById("burnupGroup");
+
+        if (axialGroup) {
+            axialGroup.style.display = mode === "mode3" ? "block" : "none";
+        }
+        if (burnupGroup) {
+            burnupGroup.style.display = mode === "mode4" ? "block" : "none";
+        }
+    }
+
+    
+
+
+function updateModeHelp(){
+    const mode = document.getElementById("modelModeSelect").value;
+    const box = document.getElementById("modeHelpBox");
+    if (!box) return;
+    const textMap = {
+        mode1: "Baseline constant-conductivity model with uniform radial heat transfer.",
+        mode2: "Activates temperature-dependent fuel conductivity to compare against the constant-k baseline.",
+        mode3: "Applies a cosine axial power shape and evaluates the radial result at the selected z/H position.",
+        mode4: "Adds burnup-dependent fuel degradation and progressive gap closure with contact-conductance degradation at high burnup."
+    };
+    box.innerHTML = `<strong>Mode overview:</strong> ${textMap[mode]}`;
+}
+
+function updateComparePanels(result){
+    const mode = document.getElementById("modelModeSelect").value;
+    const compare = document.getElementById("comparePanel");
+    const resistance = document.getElementById("resistancePanel");
+
+    if (compare){
+        const rows = [];
+        rows.push(`<div class="compare-line"><span>Mode 1 centerline</span><span class="compare-value">${result.comparison.fuelCenterline_mode1.toFixed(1)} °C</span></div>`);
+        if (mode !== "mode1"){
+            rows.push(`<div class="compare-line"><span>Current − Mode 1</span><span class="compare-value">${result.comparison.delta_centerline.toFixed(1)} °C</span></div>`);
+        }
+        if (mode === "mode4"){
+            rows.push(`<div class="compare-line"><span>Current − Mode 2</span><span class="compare-value">${result.comparison.delta_vs_mode2.toFixed(1)} °C</span></div>`);
+            rows.push(`<div class="compare-line"><span>Gap status</span><span class="compare-value">${result.burnup.gapClosed ? "Closed" : "Open"}</span></div>`);
+        }
+        if (mode === "mode3"){
+            rows.push(`<div class="compare-line"><span>Selected z/H</span><span class="compare-value">${result.axial.zOverH.toFixed(2)}</span></div>`);
+        }
+        compare.innerHTML = rows.join("");
+    }
+
+    if (resistance){
+        const drops = [
+            {name: 'Fuel', value: result.temperatureDropsC.fuel},
+            {name: 'Gap / bond', value: result.temperatureDropsC.bond},
+            {name: 'Cladding', value: result.temperatureDropsC.cladding},
+            {name: 'Convection', value: result.temperatureDropsC.convection}
+        ];
+        const total = drops.reduce((s, d) => s + d.value, 0);
+        resistance.innerHTML = drops.map(d => {
+            const pct = total > 0 ? 100 * d.value / total : 0;
+            return `<div class="compare-line"><span>${d.name}</span><span class="compare-value">${pct.toFixed(1)}%</span></div>`;
+        }).join("");
+    }
+}
+
+function drawBurnupTrendChart(){
+    const canvas = document.getElementById("burnupTrendCanvas");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const styles = getComputedStyle(document.body);
+    const gridColor = styles.getPropertyValue('--result-border').trim() || '#2e3946';
+    const textColor = styles.getPropertyValue('--text').trim() || '#e8edf3';
+    const headingColor = styles.getPropertyValue('--heading').trim() || '#9fc2ff';
+
+    ctx.clearRect(0, 0, w, h);
+
+    const baseInputs = collectInputs();
+    const currentBu = baseInputs.burnupGWdPerTHM;
+    const margin = { left: 64, right: 18, top: 18, bottom: 42 };
+    const plotW = w - margin.left - margin.right;
+    const plotH = h - margin.top - margin.bottom;
+
+    const pts = [];
+    let Tmin = Infinity, Tmax = -Infinity;
+    for (let i = 0; i <= 60; i++) {
+        const bu = 120 * i / 60;
+        const tempInputs = { ...baseInputs, burnupGWdPerTHM: bu };
+        const res = computeFuelPinTemperatures(tempInputs);
+        const T = res.temperaturesC.fuelCenterline;
+        pts.push({ bu, T });
+        Tmin = Math.min(Tmin, T);
+        Tmax = Math.max(Tmax, T);
+    }
+
+    if (!isFinite(Tmin) || !isFinite(Tmax)) return;
+    if (Math.abs(Tmax - Tmin) < 1e-9) Tmax = Tmin + 1.0;
+
+    const yMin = Tmin - 0.1 * (Tmax - Tmin);
+    const yMax = Tmax + 0.1 * (Tmax - Tmin);
+
+    function xPix(bu) { return margin.left + (bu / 120) * plotW; }
+    function yPix(T) { return margin.top + (1 - (T - yMin) / (yMax - yMin)) * plotH; }
+
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    ctx.font = "12px Arial";
+    ctx.fillStyle = textColor;
+
+    for (let i = 0; i <= 6; i++) {
+        const bu = 120 * i / 6;
+        const x = xPix(bu);
+        ctx.beginPath(); ctx.moveTo(x, margin.top); ctx.lineTo(x, h - margin.bottom); ctx.stroke();
+        ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(`${Math.round(bu)}`, x, h - margin.bottom + 8);
+    }
+    for (let i = 0; i <= 5; i++) {
+        const T = yMin + (yMax - yMin) * i / 5;
+        const y = yPix(T);
+        ctx.beginPath(); ctx.moveTo(margin.left, y); ctx.lineTo(w - margin.right, y); ctx.stroke();
+        ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(`${T.toFixed(0)}`, margin.left - 8, y);
+    }
+
+    ctx.strokeStyle = textColor;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(margin.left, margin.top);
+    ctx.lineTo(margin.left, h - margin.bottom);
+    ctx.lineTo(w - margin.right, h - margin.bottom);
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("Burnup [GWd/tHM]", margin.left + plotW / 2, h - 10);
+
+    ctx.save();
+    ctx.translate(18, margin.top + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.fillText("Centerline temperature [°C]", 0, 0);
+    ctx.restore();
+
+    ctx.strokeStyle = headingColor;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+        const x = xPix(p.bu), y = yPix(p.T);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const currentRes = computeFuelPinTemperatures(baseInputs);
+    const x = xPix(currentBu), y = yPix(currentRes.temperaturesC.fuelCenterline);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = headingColor; ctx.lineWidth = 1.2; ctx.stroke();
+}
+
+function exportDashboardPNG(){
+    window.print();
+}
+
+function exportSummaryTXT(){
+    const inputs = collectInputs();
+    const result = computeFuelPinTemperatures(inputs);
+    const modeLabel = document.getElementById("modelModeSelect").selectedOptions[0].text;
+    const lines = [
+        "=== SFR Fuel Pin Thermal Summary ===",
+        "",
+        `Generated: ${new Date().toLocaleString()}`,
+        `Mode: ${modeLabel}`,
+        "",
+        "--- Inputs ---",
+        `Fuel Type: ${inputs.fuelType}`,
+        `Bond Type: ${inputs.bondType}`,
+        `Cladding: ${inputs.claddingType}`,
+        `Coolant: ${inputs.coolantType}`,
+        `Linear Power: ${inputs.linearPowerWPerCm} W/cm`,
+        `Coolant Temperature: ${inputs.coolantTempC} °C`,
+        `Burnup: ${inputs.burnupGWdPerTHM} GWd/tHM`,
+        `Axial Position z/H: ${inputs.axialPosNorm}`,
+        "",
+        "--- Key Results ---",
+        `Centerline Temperature: ${result.temperaturesC.fuelCenterline.toFixed(2)} °C`,
+        `Fuel Surface Temperature: ${result.temperaturesC.fuelSurface.toFixed(2)} °C`,
+        `Cladding Outer Temperature: ${result.temperaturesC.claddingOuter.toFixed(2)} °C`,
+        `Cladding Inner Temperature: ${result.temperaturesC.claddingInner.toFixed(2)} °C`,
+        "",
+        "--- Thermal Drops ---",
+        `Fuel ΔT: ${result.temperatureDropsC.fuel.toFixed(2)} °C`,
+        `Gap/Bond ΔT: ${result.temperatureDropsC.bond.toFixed(2)} °C`,
+        `Cladding ΔT: ${result.temperatureDropsC.cladding.toFixed(2)} °C`,
+        `Coolant ΔT: ${result.temperatureDropsC.convection.toFixed(2)} °C`,
+        "",
+        "--- Burnup Effects ---",
+        `Effective k_fuel: ${result.burnup.effectiveFuelConductivity.toFixed(3)} W/m·K`,
+        `Gap Status: ${result.burnup.gapClosed ? "Closed" : "Open"}`,
+        `Burnup Phase: ${result.burnup.phase}`,
+        "",
+        "--- Safety ---",
+        `Fuel Melting Limit: ${result.properties.fuel.tmeltC} °C`,
+        `Margin to Melting: ${(result.properties.fuel.tmeltC - result.temperaturesC.fuelCenterline).toFixed(2)} °C`,
+        `Safety Message: ${result.safety.message}`,
+        "",
+        "===================================="
+    ];
+    const blob = new Blob([lines.join("\n")], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fuel_pin_summary.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+function updateDashboardInsights(result){
+    const meltMargin = result.properties.fuel.tmeltC - result.temperaturesC.fuelCenterline;
+
+    const drops = [
+        {name: 'Fuel conduction', value: result.temperatureDropsC.fuel},
+        {name: 'Gap / bond', value: result.temperatureDropsC.bond},
+        {name: 'Cladding', value: result.temperatureDropsC.cladding},
+        {name: 'Coolant convection', value: result.temperatureDropsC.convection}
+    ];
+
+    const totalDrop = drops.reduce((s, d) => s + d.value, 0);
+    const dominant = drops.reduce((a, b) => a.value >= b.value ? a : b);
+    const dominantPct = totalDrop > 0 ? 100 * dominant.value / totalDrop : 0;
+
+    const statusValue = document.getElementById('safety_status_value');
+    const statusText = document.getElementById('safety_status_text');
+    const statusCard = document.getElementById('safety_primary');
+    const marginValue = document.getElementById('safety_margin_value');
+    const domValue = document.getElementById('dominant_resistance_value');
+    const domText = document.getElementById('dominant_resistance_text');
+    const insight = document.getElementById('insight_text');
+
+    if (statusCard) {
+        statusCard.classList.remove('safety-safe', 'safety-caution', 'safety-warning', 'safety-critical', 'safety-ok');
+        if (result.safety.exceedsMelting || meltMargin < 0) statusCard.classList.add('safety-critical');
+        else if (meltMargin < 200) statusCard.classList.add('safety-caution');
+        else statusCard.classList.add('safety-safe');
+    }
+
+    if (statusValue) {
+        statusValue.innerText = result.safety.exceedsMelting ? 'Exceeds limit' : (meltMargin < 200 ? 'Caution' : 'Within limit');
+    }
+    if (statusText) {
+        statusText.innerText = result.safety.message;
+    }
+    if (marginValue) {
+        marginValue.innerText = `${meltMargin.toFixed(1)} °C`;
+    }
+    if (domValue) {
+        domValue.innerText = dominant.name;
+    }
+    if (domText) {
+        domText.innerText = `${dominantPct.toFixed(1)}% of total ΔT`;
+    }
+
+    let modeText = document.getElementById("modelModeSelect").selectedOptions[0].text;
+    let narrative = `${dominant.name} is currently the largest contributor to the total temperature rise.`;
+
+    if (document.getElementById("modelModeSelect").value === "mode4") {
+        narrative += ` Burnup effects are active, with effective fuel conductivity of ${result.burnup.effectiveFuelConductivity.toFixed(2)} W/m·K and gap status reported as ${result.burnup.gapClosed ? 'closed' : 'open'}.`;
+    } else if (document.getElementById("modelModeSelect").value === "mode3") {
+        narrative += ` The selected axial position z/H = ${result.axial.zOverH.toFixed(2)} scales the local radial result through the cosine axial shape.`;
+    } else if (document.getElementById("modelModeSelect").value === "mode2") {
+        narrative += ` Temperature-dependent conductivity is active for the fuel, changing the local thermal resistance relative to the constant-k model.`;
+    } else {
+        narrative += ` ${modeText} uses the baseline constant-conductivity assumption for the fuel.`;
+    }
+
+    if (insight) {
+        insight.innerText = narrative;
+    }
+
+    const autoConclusion = document.getElementById('autoConclusion');
+    const sensitivitySummary = document.getElementById('sensitivitySummary');
+
+    if (autoConclusion) {
+        const mode = document.getElementById("modelModeSelect").value;
+        if (mode === "mode4") {
+            autoConclusion.innerText = `Mode 4 predicts a centerline temperature of ${result.temperaturesC.fuelCenterline.toFixed(1)} °C with a melting margin of ${meltMargin.toFixed(1)} °C. In this burnup state, the fuel conductivity factor is ${result.burnup.fuelFactor.toFixed(3)} and the ${result.burnup.gapClosed ? 'near-contact gap condition is active' : 'gap remains open'}, so ${dominant.name.toLowerCase()} currently controls ${dominantPct.toFixed(1)}% of the total ΔT.`;
+        } else if (mode === "mode3") {
+            autoConclusion.innerText = `Mode 3 applies the cosine axial power shape at z/H = ${result.axial.zOverH.toFixed(2)}. The local centerline temperature is ${result.temperaturesC.fuelCenterline.toFixed(1)} °C, and ${dominant.name.toLowerCase()} contributes ${dominantPct.toFixed(1)}% of the total ΔT.`;
+        } else if (mode === "mode2") {
+            autoConclusion.innerText = `Mode 2 includes temperature-dependent fuel conductivity. The predicted centerline temperature is ${result.temperaturesC.fuelCenterline.toFixed(1)} °C, which differs from Mode 1 by ${result.comparison.delta_centerline.toFixed(1)} °C.`;
+        } else {
+            autoConclusion.innerText = `Mode 1 gives a centerline temperature of ${result.temperaturesC.fuelCenterline.toFixed(1)} °C with constant material properties. ${dominant.name} contributes ${dominantPct.toFixed(1)}% of the total ΔT.`;
+        }
+    }
+
+    if (sensitivitySummary) {
+        const baseInputs = collectInputs();
+        const plusInputs = { ...baseInputs, linearPowerWPerCm: baseInputs.linearPowerWPerCm * 1.10 };
+        const minusInputs = { ...baseInputs, linearPowerWPerCm: baseInputs.linearPowerWPerCm * 0.90 };
+        const Tplus = computeFuelPinTemperatures(plusInputs).temperaturesC.fuelCenterline;
+        const Tminus = computeFuelPinTemperatures(minusInputs).temperaturesC.fuelCenterline;
+        sensitivitySummary.innerText = `A ±10% change in linear power shifts the predicted centerline temperature from ${Tminus.toFixed(1)} to ${Tplus.toFixed(1)} °C around the current operating point.`;
+    }
+}
+
+
+function updateResultHighlights(result){
+    const fuelEl = document.getElementById('scenario_fuel');
+    const bondEl = document.getElementById('scenario_bond');
+    const cladEl = document.getElementById('scenario_clad');
+    const coolantEl = document.getElementById('scenario_coolant');
+    const modeEl = document.getElementById('scenario_mode');
+
+    if (fuelEl) fuelEl.innerText = document.getElementById('fuelType').value;
+    if (bondEl) bondEl.innerText = document.getElementById('bondType').value;
+    if (cladEl) cladEl.innerText = document.getElementById('claddingType').value;
+    if (coolantEl) coolantEl.innerText = document.getElementById('coolantType').value;
+    if (modeEl) modeEl.innerText = document.getElementById('modelModeSelect').selectedOptions[0].text.replace('Mode ','M');
+
+    const c = document.getElementById('key_center');
+    const k = document.getElementById('key_k');
+    const kLabel = document.getElementById('key_k_label');
+    const dt = document.getElementById('key_dt');
+    const gap = document.getElementById('key_gap');
+
+    const mode = document.getElementById("modelModeSelect").value;
+    const fuelType = document.getElementById("fuelType").value;
+    const fuel = getFuelProperties(fuelType);
+
+    let solverK = fuel.k;
+    if (mode !== "mode1") {
+        const currentTc = result.temperaturesC.fuelCenterline;
+        solverK = getFuelConductivity(currentTc, fuelType);
+        if (mode === "mode4") {
+            const burnup = parseFloat(document.getElementById("burnup").value || "0");
+            solverK *= getBurnupFuelFactor(fuelType, burnup);
+        }
+    }
+
+    if (c) c.innerText = result.temperaturesC.fuelCenterline.toFixed(0) + ' °C';
+    if (kLabel) {
+        kLabel.innerText = mode === "mode1" ? 'Constant k used' :
+                           (mode === "mode4" ? 'Solver k_eff used' : 'Solver k used');
+    }
+    if (k) k.innerText = solverK.toFixed(2) + ' W/m·K';
+    if (dt) dt.innerText = result.temperatureDropsC.fuel.toFixed(0) + ' °C';
+    if (gap) gap.innerText = result.burnup.gapClosed ? 'Closed' : 'Open';
+}
+
+
+function toggleTheme() {
+        const body = document.body;
+        const switchEl = document.getElementById("themeSwitch");
+
+        if (switchEl.checked) {
+            body.classList.add("dark");
+        } else {
+            body.classList.remove("dark");
+        }
+
+        const inputs = collectInputs();
+        const result = computeFuelPinTemperatures(inputs);
+        renderAllVisuals(result);
+    }
+
+    function updateBondThicknessMode() {
+        const mode = document.getElementById("bondThicknessMode").value;
+        const bondType = document.getElementById("bondType").value;
+        const input = document.getElementById("bondThickness");
+        const slider = document.getElementById("bondThicknessSlider");
+
+        if (mode === "recommended") {
+            const recommended = getRecommendedBondThickness(bondType);
+            input.value = recommended;
+            slider.value = recommended;
+            input.disabled = true;
+            slider.disabled = true;
+        } else {
+            input.disabled = false;
+            slider.disabled = false;
+        }
+    }
+
+    function validateInputs() {
+        const linearPower = parseFloat(document.getElementById("linearPower").value);
+        const coolantTemp = parseFloat(document.getElementById("coolantTemp").value);
+        const fuelRadius = parseFloat(document.getElementById("fuelRadius").value);
+        const bondThickness = parseFloat(document.getElementById("bondThickness").value);
+        const cladThickness = parseFloat(document.getElementById("cladThickness").value);
+        const axialPos = parseFloat(document.getElementById("axialPos").value);
+        const burnup = parseFloat(document.getElementById("burnup").value);
+
+        const errors = [];
+        const warnings = [];
+        const infos = [];
+
+        if (isNaN(linearPower)) errors.push("Linear power must be provided.");
+        if (isNaN(coolantTemp)) errors.push("Coolant temperature must be provided.");
+        if (isNaN(fuelRadius)) errors.push("Fuel radius must be provided.");
+        if (isNaN(bondThickness)) errors.push("Bond thickness must be provided.");
+        if (isNaN(cladThickness)) errors.push("Cladding thickness must be provided.");
+        if (isNaN(axialPos)) errors.push("Axial position must be provided.");
+        if (isNaN(burnup)) errors.push("Burnup must be provided.");
+
+        if (!isNaN(linearPower) && linearPower < 0) errors.push("Linear power cannot be negative.");
+        if (!isNaN(coolantTemp) && coolantTemp < 0) errors.push("Coolant temperature cannot be negative.");
+        if (!isNaN(fuelRadius) && fuelRadius <= 0) errors.push("Fuel radius must be greater than zero.");
+        if (!isNaN(bondThickness) && bondThickness <= 0) errors.push("Bond thickness must be greater than zero.");
+        if (!isNaN(cladThickness) && cladThickness <= 0) errors.push("Cladding thickness must be greater than zero.");
+        if (!isNaN(axialPos) && (axialPos < -0.5 || axialPos > 0.5)) errors.push("Axial position z/H must stay between -0.5 and 0.5.");
+        if (!isNaN(burnup) && (burnup < 0 || burnup > 120)) errors.push("Burnup must stay between 0 and 120 GWd/tHM.");
+
+        if (!isNaN(bondThickness) && bondThickness < 0.00002) {
+            warnings.push("Bond layer is very thin. Please verify that this is intentional.");
+        }
+        if (!isNaN(linearPower) && linearPower === 0) {
+            warnings.push("Linear power is zero, so no internal heat generation would occur.");
+        }
+        if (!isNaN(linearPower) && linearPower > 800) {
+            warnings.push("Very high linear power selected. Check that this value is intended.");
+        }
+        if (!isNaN(coolantTemp) && coolantTemp > 1000) {
+            warnings.push("Coolant temperature is unusually high. Please verify the entered value.");
+        }
+
+        if (errors.length === 0 && warnings.length === 0) {
+            infos.push("Inputs are valid.");
+        }
+
+        return {
+            valid: errors.length === 0,
+            errors: errors,
+            warnings: warnings,
+            infos: infos
+        };
+    }
+
+    function validateLive() {
+        const result = validateInputs();
+
+        if (result.errors.length > 0) {
+            setStatus(result.errors, "error");
+        } else if (result.warnings.length > 0) {
+            setStatus(result.warnings, "warning");
+        } else {
+            setStatus(result.infos, "info");
+        }
+    }
+
+    function collectInputs() {
+        return {
+            linearPowerWPerCm: parseFloat(document.getElementById("linearPower").value),
+            coolantTempC: parseFloat(document.getElementById("coolantTemp").value),
+            fuelType: document.getElementById("fuelType").value,
+            bondType: document.getElementById("bondType").value,
+            claddingType: document.getElementById("claddingType").value,
+            coolantType: document.getElementById("coolantType").value,
+            fuelRadiusM: parseFloat(document.getElementById("fuelRadius").value),
+            bondThicknessM: parseFloat(document.getElementById("bondThickness").value),
+            cladThicknessM: parseFloat(document.getElementById("cladThickness").value),
+            axialPosNorm: parseFloat(document.getElementById("axialPos").value),
+            burnupGWdPerTHM: parseFloat(document.getElementById("burnup").value)
+        };
+    }
+
+    
+function getFuelConductivity(T_C, fuelType){
+    const T = T_C + 273.15; // convert °C to K for all correlations
+
+    if (fuelType === "Metallic U"){
+        // Valid approximately over 293–1405 K
+        return 22 + 0.023 * (T - 273.0);
+    }
+
+    if (fuelType === "UO2"){
+        // Use Eq. (2.21) directly.
+        // lambda [W/(m·K)] = 100 / (7.5408 + 17.692*tau + 3.6142*tau^2)
+        //                    + 6400/tau^(5/2) * exp(-16.35/tau)
+        // where tau = T(K)/1000
+        const tau = T / 1000.0;
+        return (
+            100.0 / (7.5408 + 17.692 * tau + 3.6142 * tau * tau) +
+            (6400.0 / Math.pow(tau, 2.5)) * Math.exp(-16.35 / tau)
+        );
+    }
+
+    if (fuelType === "MOX"){
+        // Keep existing MOX implementation unchanged except for explicit Kelvin usage.
+        const X = 0.02;
+        const A = 1.528 * Math.sqrt(X) + 0.00931 - 0.1055;
+        const B = 2.885e-4;
+        const C = 76.38e-12;
+        return 1.0 / (A + B * T) + C * Math.pow(T, 3);
+    }
+
+    return 3.0;
+}
+
+
+function computeMode1FuelDelta(qPrime_W_per_m, k){
+    return qPrime_W_per_m / (4.0 * Math.PI * k);
+}
+
+function getLocalLinearPowerWPerM(inputs){
+    const qPrimePeak_W_per_m = inputs.linearPowerWPerCm * 100.0;
+    const mode = document.getElementById("modelModeSelect").value;
+
+    if (mode === "mode3") {
+        const zOverH = Math.max(-0.5, Math.min(0.5, inputs.axialPosNorm));
+        const axialFactor = Math.max(0.0, Math.cos(Math.PI * zOverH));
+        return qPrimePeak_W_per_m * axialFactor;
+    }
+
+    return qPrimePeak_W_per_m;
+}
+
+function getBurnupPhase(bu){
+    if (bu < 20) return "BOC";
+    if (bu < 50) return "MOC";
+    return "EOC";
+}
+
+function getBurnupFuelFactor(fuelType, bu){
+    // Smooth burnup penalty used in Mode 4.
+    // The first term captures rapid early degradation; the exponential tail preserves
+    // continued, but milder, deterioration at high burnup so the trend does not plateau abruptly.
+    let primary;
+    let lateTail;
+    let lowerBound;
+
+    if (fuelType === "UO2") {
+        primary = 1.0 - 0.33 * (1.0 - Math.exp(-bu / 22.0));
+        lateTail = Math.exp(-0.0016 * Math.max(0.0, bu - 45.0));
+        lowerBound = 0.42;
+    } else if (fuelType === "MOX") {
+        primary = 1.0 - 0.38 * (1.0 - Math.exp(-bu / 20.0));
+        lateTail = Math.exp(-0.0020 * Math.max(0.0, bu - 40.0));
+        lowerBound = 0.38;
+    } else if (fuelType === "Metallic U") {
+        primary = 1.0 - 0.12 * (1.0 - Math.exp(-bu / 28.0));
+        lateTail = Math.exp(-0.0009 * Math.max(0.0, bu - 55.0));
+        lowerBound = 0.72;
+    } else {
+        return 1.0;
+    }
+
+    return Math.max(lowerBound, primary * lateTail);
+}
+
+function getGapState(inputs){
+    // Burnup-sensitive gap/bond treatment for Mode 4.
+    // He gap: progressive closure due to fuel swelling / fuel-cladding mechanical interaction.
+    // After near-contact is reached, the gap is not geometrically re-opened; instead,
+    // a gradual contact-conductance penalty is applied at high burnup to represent
+    // roughness, cracking, and fission-gas-related degradation of interfacial heat transfer.
+    // Na bond: high conductance is retained, with a mild high-burnup penalty.
+    const bu = inputs.burnupGWdPerTHM;
+    const rFuel = inputs.fuelRadiusM;
+    const t0 = inputs.bondThicknessM;
+    const bondType = inputs.bondType;
+
+    let effectiveThickness = t0;
+    let gapClosed = false;
+    let hGap = null;
+    let note = "";
+
+    if (bondType === "He-Bond") {
+        const kHe = 0.25;
+        const tMin = 0.05 * t0;                 // minimum residual near-contact thickness
+        const tClosure = 0.12 * t0;             // closure criterion used for status display
+        const tauClosure = 16.0;                // burnup scale for closure evolution
+
+        // Gap shrinks smoothly with burnup and then stays at a minimum thickness.
+        effectiveThickness = Math.max(tMin, tMin + (t0 - tMin) * Math.exp(-bu / tauClosure));
+        gapClosed = effectiveThickness <= tClosure;
+
+        // Estimate the burnup at which near-contact is reached, used to start contact degradation.
+        const closureRatio = (tClosure - tMin) / Math.max(t0 - tMin, 1.0e-12);
+        const buClosure = closureRatio > 0.0 ? -tauClosure * Math.log(closureRatio) : 0.0;
+
+        if (gapClosed) {
+            const hContact0 = 6.0e4; // W/m^2-K, simple engineering near-contact conductance
+            const highBuPenalty = bu > buClosure ? Math.exp(-0.0035 * (bu - buClosure)) : 1.0;
+            hGap = hContact0 * highBuPenalty;
+            note = "Closed / near-contact He gap: geometric closure is maintained, while high burnup gradually reduces effective contact conductance.";
+        } else {
+            hGap = kHe / Math.max(effectiveThickness, 1.0e-8);
+            note = "Open He gap: thickness shrinks smoothly with burnup toward near-contact due to fuel swelling and fuel-cladding interaction.";
+        }
+    } else {
+        const kNa = 62.0;
+        const highBuPenalty = Math.exp(-0.0015 * bu);
+        effectiveThickness = t0;
+        hGap = (kNa / Math.max(effectiveThickness, 1.0e-8)) * highBuPenalty;
+        gapClosed = false;
+        note = "Na bond remains highly conductive; Mode 4 applies only a mild burnup-related conductance penalty.";
+    }
+
+    const rMeanBond_m = rFuel + 0.5 * effectiveThickness;
+
+    return {
+        effectiveThicknessM: effectiveThickness,
+        gapClosed: gapClosed,
+        hGap: hGap,
+        rMeanBondM: rMeanBond_m,
+        note: note
+    };
+}
+
+function computeFuelPinTemperatures(inputs) {
+        const fuel = getFuelProperties(inputs.fuelType);
+        const bond = getBondProperties(inputs.bondType);
+        const cladding = getCladdingProperties(inputs.claddingType);
+        const coolant = getCoolantProperties(inputs.coolantType);
+
+        const qPrime_W_per_m = getLocalLinearPowerWPerM(inputs);
+        const qPrimePeak_W_per_m = inputs.linearPowerWPerCm * 100.0;
+        const axialFactor = qPrimePeak_W_per_m > 0 ? (qPrime_W_per_m / qPrimePeak_W_per_m) : 0.0;
+        const mode = document.getElementById("modelModeSelect").value;
+        const burnupPhase = getBurnupPhase(inputs.burnupGWdPerTHM);
+
+        const rFuel_m = inputs.fuelRadiusM;
+        const rCladInner_m = inputs.fuelRadiusM + inputs.bondThicknessM;
+        const rCladOuter_m = inputs.fuelRadiusM + inputs.bondThicknessM + inputs.cladThicknessM;
+
+        const rMeanBond_m = 0.5 * (rFuel_m + rCladInner_m);
+        const gapState = getGapState(inputs);
+
+        const deltaTConv_C = qPrime_W_per_m / (2.0 * Math.PI * rCladOuter_m * coolant.h);
+        const claddingOuterTempC = inputs.coolantTempC + deltaTConv_C;
+
+        const deltaTCladding_C = qPrime_W_per_m * Math.log(rCladOuter_m / rCladInner_m) / (2.0 * Math.PI * cladding.k);
+        const claddingInnerTempC = claddingOuterTempC + deltaTCladding_C;
+
+        let deltaTBond_C;
+        if (mode === "mode4") {
+            deltaTBond_C = qPrime_W_per_m / (2.0 * Math.PI * gapState.rMeanBondM * gapState.hGap);
+        } else {
+            deltaTBond_C = qPrime_W_per_m * inputs.bondThicknessM / (2.0 * Math.PI * rMeanBond_m * bond.k);
+        }
+        const fuelSurfaceTempC = claddingInnerTempC + deltaTBond_C;
+
+        
+let deltaTFuel_C;
+        let k_eff_final = fuel.k;
+
+        if (mode === "mode1") {
+            deltaTFuel_C = qPrime_W_per_m / (4.0 * Math.PI * fuel.k);
+            k_eff_final = fuel.k;
+        } else {
+            const Tsurf = fuelSurfaceTempC;
+            let Tavg = Tsurf + 200.0;
+            let k_eff = getFuelConductivity(Tavg, inputs.fuelType);
+
+            for (let i = 0; i < 50; i++) {
+                k_eff = getFuelConductivity(Tavg, inputs.fuelType);
+
+                if (mode === "mode4") {
+                    k_eff *= getBurnupFuelFactor(inputs.fuelType, inputs.burnupGWdPerTHM);
+                }
+
+                const dT = qPrime_W_per_m / (4.0 * Math.PI * k_eff);
+                const Tc = Tsurf + dT;
+                const newTavg = 0.5 * (Tc + Tsurf);
+
+                if (Math.abs(newTavg - Tavg) < 1e-4) {
+                    Tavg = newTavg;
+                    break;
+                }
+                Tavg = newTavg;
+            }
+
+            k_eff = getFuelConductivity(Tavg, inputs.fuelType);
+            if (mode === "mode4") {
+                k_eff *= getBurnupFuelFactor(inputs.fuelType, inputs.burnupGWdPerTHM);
+            }
+
+            k_eff_final = k_eff;
+            deltaTFuel_C = qPrime_W_per_m / (4.0 * Math.PI * k_eff);
+        }
+
+        const fuelCenterlineTempC = fuelSurfaceTempC + deltaTFuel_C;
+
+        // Compute Mode 1 and Mode 2 style references for comparison
+        const deltaTFuel_mode1_C = computeMode1FuelDelta(qPrime_W_per_m, fuel.k);
+        const fuelCenterline_mode1_C = fuelSurfaceTempC + deltaTFuel_mode1_C;
+
+        let fuelCenterline_mode2_C = fuelCenterline_mode1_C;
+        if (mode === "mode2" || mode === "mode3" || mode === "mode4") {
+            let Tavg_ref = fuelSurfaceTempC + 200.0;
+            let k_eff_ref = getFuelConductivity(Tavg_ref, inputs.fuelType);
+
+            for (let i = 0; i < 50; i++) {
+                k_eff_ref = getFuelConductivity(Tavg_ref, inputs.fuelType);
+                const dT_ref = qPrime_W_per_m / (4.0 * Math.PI * k_eff_ref);
+                const Tc_ref = fuelSurfaceTempC + dT_ref;
+                const newTavg_ref = 0.5 * (Tc_ref + fuelSurfaceTempC);
+                if (Math.abs(newTavg_ref - Tavg_ref) < 1e-4) {
+                    Tavg_ref = newTavg_ref;
+                    break;
+                }
+                Tavg_ref = newTavg_ref;
+            }
+
+            k_eff_ref = getFuelConductivity(Tavg_ref, inputs.fuelType);
+            fuelCenterline_mode2_C = fuelSurfaceTempC + qPrime_W_per_m / (4.0 * Math.PI * k_eff_ref);
+        }
+
+        const delta_centerline_modes_C = fuelCenterlineTempC - fuelCenterline_mode1_C;
+        const delta_centerline_vs_mode2_C = fuelCenterlineTempC - fuelCenterline_mode2_C;
+
+        const exceedsMelting = fuelCenterlineTempC >= fuel.tmeltC;
+        const meltingMessage = exceedsMelting
+            ? "Warning: calculated centerline temperature exceeds fuel melting temperature."
+            : "Fuel temperature is below melting temperature.";
+
+        return {
+            inputs: inputs,
+            properties: {
+                fuel: fuel,
+                bond: bond,
+                cladding: cladding,
+                coolant: coolant
+            },
+            geometry: {
+                fuelRadiusM: inputs.fuelRadiusM,
+                bondThicknessM: inputs.bondThicknessM,
+                claddingThicknessM: inputs.cladThicknessM,
+                claddingInnerRadiusM: rCladInner_m,
+                claddingOuterRadiusM: rCladOuter_m,
+                meanBondRadiusM: rMeanBond_m
+            },
+            temperatureDropsC: {
+                convection: deltaTConv_C,
+                cladding: deltaTCladding_C,
+                bond: deltaTBond_C,
+                fuel: deltaTFuel_C
+            },
+            temperaturesC: {
+                coolant: inputs.coolantTempC,
+                claddingOuter: claddingOuterTempC,
+                claddingInner: claddingInnerTempC,
+                fuelSurface: fuelSurfaceTempC,
+                fuelCenterline: fuelCenterlineTempC
+            },
+            comparison: {
+                fuelCenterline_mode1: fuelCenterline_mode1_C,
+                fuelCenterline_mode2: fuelCenterline_mode2_C,
+                delta_centerline: delta_centerline_modes_C,
+                delta_vs_mode2: delta_centerline_vs_mode2_C
+            },
+            burnup: {
+                valueGWdPerTHM: inputs.burnupGWdPerTHM,
+                phase: burnupPhase,
+                fuelFactor: getBurnupFuelFactor(inputs.fuelType, inputs.burnupGWdPerTHM),
+                effectiveFuelConductivity: k_eff_final,
+                gapEffectiveThicknessM: gapState.effectiveThicknessM,
+                gapConductance: gapState.hGap,
+                gapClosed: gapState.gapClosed,
+                gapNote: gapState.note
+            },
+            axial: {
+                zOverH: inputs.axialPosNorm,
+                factor: axialFactor,
+                localLinearPowerWPerCm: qPrime_W_per_m / 100.0,
+                peakLinearPowerWPerCm: qPrimePeak_W_per_m / 100.0
+            },
+            safety: {
+                fuelMeltingTemperatureC: fuel.tmeltC,
+                exceedsMelting: exceedsMelting,
+                message: meltingMessage
+            }
+        };
+    }
+
+    function renderResults(result) {
+        const mode = document.getElementById("modelModeSelect").value;
+        const mode2Extra = mode === "mode2" ? `
+                    <div class="result-item full-width">
+                        <span class="result-label">ΔT (Centerline) = T_current − T_Mode1</span>
+                        <span class="result-value">${result.comparison.delta_centerline.toFixed(1)} °C</span>
+                    </div>` : ``;
+
+        document.getElementById("results").innerHTML = `
+            <details class="results-group" open>
+                <summary>Temperatures and thermal resistances</summary>
+                <div class="results-group-body">
+                    <div class="result-item"><span class="result-label">Centerline</span><span class="result-value">${result.temperaturesC.fuelCenterline.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">Fuel surface</span><span class="result-value">${result.temperaturesC.fuelSurface.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">Clad inner</span><span class="result-value">${result.temperaturesC.claddingInner.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">Clad outer</span><span class="result-value">${result.temperaturesC.claddingOuter.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">ΔT fuel</span><span class="result-value">${result.temperatureDropsC.fuel.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">ΔT gap/bond</span><span class="result-value">${result.temperatureDropsC.bond.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">ΔT cladding</span><span class="result-value">${result.temperatureDropsC.cladding.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">ΔT convection</span><span class="result-value">${result.temperatureDropsC.convection.toFixed(1)} °C</span></div>
+                    <div class="result-item full-width"><span class="result-label">Current mode</span><span class="result-value">${document.getElementById("modelModeSelect").selectedOptions[0].text}</span></div>
+                    ${mode2Extra}
+                </div>
+            </details>
+
+            <details class="results-group">
+                <summary>Axial and burnup context</summary>
+                <div class="results-group-body">
+                    <div class="result-item"><span class="result-label">z/H</span><span class="result-value">${result.axial.zOverH.toFixed(2)}</span></div>
+                    <div class="result-item"><span class="result-label">Axial factor</span><span class="result-value">${result.axial.factor.toFixed(3)}</span></div>
+                    <div class="result-item"><span class="result-label">Local linear power</span><span class="result-value">${result.axial.localLinearPowerWPerCm.toFixed(1)} W/cm</span></div>
+                    <div class="result-item"><span class="result-label">Peak linear power</span><span class="result-value">${result.axial.peakLinearPowerWPerCm.toFixed(1)} W/cm</span></div>
+                    <div class="result-item"><span class="result-label">Burnup</span><span class="result-value">${result.burnup.valueGWdPerTHM.toFixed(0)} GWd/tHM</span></div>
+                    <div class="result-item"><span class="result-label">Phase</span><span class="result-value">${result.burnup.phase}</span></div>
+                    <div class="result-item"><span class="result-label">Fuel burnup factor</span><span class="result-value">${result.burnup.fuelFactor.toFixed(3)}</span></div>
+                    <div class="result-item"><span class="result-label">Effective fuel k</span><span class="result-value">${result.burnup.effectiveFuelConductivity.toFixed(2)} W/m·K</span></div>
+                    <div class="result-item"><span class="result-label">Gap thickness</span><span class="result-value">${(result.burnup.gapEffectiveThicknessM*1e6).toFixed(1)} µm</span></div>
+                    <div class="result-item"><span class="result-label">Gap conductance</span><span class="result-value">${result.burnup.gapConductance.toExponential(3)} W/m²·K</span></div>
+                    <div class="result-item"><span class="result-label">Gap status</span><span class="result-value">${result.burnup.gapClosed ? "Closed" : "Open"}</span></div>
+                    <div class="result-item full-width ${result.burnup.gapClosed ? 'warning-text' : ''}"><span class="result-label">Gap note</span><span class="result-value">${result.burnup.gapNote}</span></div>
+                </div>
+            </details>
+
+            <details class="results-group">
+                <summary>Geometry and safety references</summary>
+                <div class="results-group-body">
+                    <div class="result-item"><span class="result-label">Fuel radius</span><span class="result-value">${result.geometry.fuelRadiusM.toExponential(4)} m</span></div>
+                    <div class="result-item"><span class="result-label">Bond thickness</span><span class="result-value">${result.geometry.bondThicknessM.toExponential(4)} m</span></div>
+                    <div class="result-item"><span class="result-label">Cladding thickness</span><span class="result-value">${result.geometry.claddingThicknessM.toExponential(4)} m</span></div>
+                    <div class="result-item"><span class="result-label">Coolant h</span><span class="result-value">${result.properties.coolant.h.toFixed(0)} W/m²·K</span></div>
+                    <div class="result-item"><span class="result-label">Mode 1 centerline</span><span class="result-value">${result.comparison.fuelCenterline_mode1.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">Mode 2 centerline</span><span class="result-value">${result.comparison.fuelCenterline_mode2.toFixed(1)} °C</span></div>
+                    <div class="result-item"><span class="result-label">Fuel melting temperature</span><span class="result-value">${result.properties.fuel.tmeltC.toFixed(0)} °C</span></div>
+                    <div class="result-item full-width ${result.safety.exceedsMelting ? 'warning-text' : ''}"><span class="result-label">Safety status</span><span class="result-value">${result.safety.message}</span></div>
+                </div>
+            </details>
+        `;
+    }
+
+    function getTemperatureColor(T, Tmin, Tmax) {
+        let x = (T - Tmin) / (Tmax - Tmin);
+        x = Math.max(0, Math.min(1, x));
+        const [r, g, b] = interpolateColor(COLOR_STOPS, x);
+        return `rgb(${r},${g},${b})`;
+    }
+
+    function drawColorBar(Tmin, Tmax) {
+        const canvas = document.getElementById("colorBar");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+
+        for (let i = 0; i < w; i++) {
+            const x = i / (w - 1);
+            const [r, g, b] = interpolateColor(COLOR_STOPS, x);
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.fillRect(i, 0, 1, h);
+        }
+
+        document.getElementById("TminLabel").innerText = `${Tmin.toFixed(0)} °C`;
+        document.getElementById("TmaxLabel").innerText = `${Tmax.toFixed(0)} °C`;
+    }
+
+    
+    
+    function drawAxialPowerChart() {
+        const canvas = document.getElementById("axialCanvas");
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+
+        const styles = getComputedStyle(document.body);
+        const gridColor = styles.getPropertyValue('--result-border').trim() || '#2e3946';
+        const textColor = styles.getPropertyValue('--text').trim() || '#e8edf3';
+        const headingColor = styles.getPropertyValue('--heading').trim() || '#9fc2ff';
+
+        ctx.clearRect(0, 0, w, h);
+
+        const margin = { left: 64, right: 18, top: 18, bottom: 42 };
+        const plotW = w - margin.left - margin.right;
+        const plotH = h - margin.top - margin.bottom;
+
+        const zMin = -0.5;
+        const zMax = 0.5;
+        const nPts = 240;
+
+        function xPix(z) {
+            return margin.left + (z - zMin) / (zMax - zMin) * plotW;
+        }
+
+        function yPix(val) {
+            return margin.top + (1 - val) * plotH;
+        }
+
+        // Grid
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.font = "12px Arial";
+        ctx.fillStyle = textColor;
+
+        for (let i = 0; i <= 5; i++) {
+            const z = zMin + (zMax - zMin) * i / 5;
+            const x = xPix(z);
+            ctx.beginPath();
+            ctx.moveTo(x, margin.top);
+            ctx.lineTo(x, h - margin.bottom);
+            ctx.stroke();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(`${z.toFixed(1)}`, x, h - margin.bottom + 8);
+        }
+
+        for (let i = 0; i <= 5; i++) {
+            const val = i / 5;
+            const y = yPix(val);
+            ctx.beginPath();
+            ctx.moveTo(margin.left, y);
+            ctx.lineTo(w - margin.right, y);
+            ctx.stroke();
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${val.toFixed(1)}`, margin.left - 8, y);
+        }
+
+        // Axes
+        ctx.strokeStyle = textColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, margin.top);
+        ctx.lineTo(margin.left, h - margin.bottom);
+        ctx.lineTo(w - margin.right, h - margin.bottom);
+        ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = textColor;
+        ctx.font = "bold 12px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText("Axial position, z/H [-]", margin.left + plotW / 2, h - 10);
+
+        ctx.save();
+        ctx.translate(18, margin.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.fillText("Normalized linear power, q′/q′peak [-]", 0, 0);
+        ctx.restore();
+
+        // Curve
+        ctx.strokeStyle = headingColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i < nPts; i++) {
+            const z = zMin + (zMax - zMin) * i / (nPts - 1);
+            const val = Math.max(0, Math.cos(Math.PI * z));
+            const x = xPix(z);
+            const y = yPix(val);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Current selected point
+        const mode = document.getElementById("modelModeSelect").value;
+        const zCurrent = parseFloat(document.getElementById("axialPos").value || "0");
+        const valCurrent = Math.max(0, Math.cos(Math.PI * Math.max(-0.5, Math.min(0.5, zCurrent))));
+
+        const xCur = xPix(zCurrent);
+        const yCur = yPix(valCurrent);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(xCur, yCur, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.strokeStyle = headingColor;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.font = "11px Arial";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        const note = mode === "mode3"
+            ? `Selected: z/H = ${zCurrent.toFixed(2)}, factor = ${valCurrent.toFixed(3)}`
+            : `Mode 3 preview: z/H = ${zCurrent.toFixed(2)}, factor = ${valCurrent.toFixed(3)}`;
+        ctx.fillText(note, Math.min(xCur + 8, w - 220), Math.max(yCur - 6, 14));
+    }
+
+
+    function drawConductivityChart() {
+        const canvas = document.getElementById("kCanvas");
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+
+        const styles = getComputedStyle(document.body);
+        const gridColor = styles.getPropertyValue('--result-border').trim() || '#2e3946';
+        const textColor = styles.getPropertyValue('--text').trim() || '#e8edf3';
+        const headingColor = styles.getPropertyValue('--heading').trim() || '#9fc2ff';
+
+        ctx.clearRect(0, 0, w, h);
+
+        const fuelType = document.getElementById("fuelType").value;
+        const fuel = getFuelProperties(fuelType);
+        const kConst = fuel.k;
+        const mode = document.getElementById("modelModeSelect").value;
+        const burnup = parseFloat(document.getElementById("burnup").value || "0");
+        const burnupFactor = getBurnupFuelFactor(fuelType, burnup);
+
+        const margin = { left: 64, right: 18, top: 18, bottom: 42 };
+        const plotW = w - margin.left - margin.right;
+        const plotH = h - margin.top - margin.bottom;
+
+        const TminC = 25;
+        const TmaxC = 1800;
+        const nPts = 240;
+
+        const ptsBase = [];
+        const ptsEff = [];
+        let kMin = Infinity;
+        let kMax = -Infinity;
+
+        for (let i = 0; i < nPts; i++) {
+            const T_C = TminC + (TmaxC - TminC) * i / (nPts - 1);
+            const kBase = getFuelConductivity(T_C, fuelType);
+            const kEff = kBase * burnupFactor;
+
+            ptsBase.push({ T_C, k: kBase });
+            ptsEff.push({ T_C, k: kEff });
+
+            if (isFinite(kBase)) {
+                kMin = Math.min(kMin, kBase);
+                kMax = Math.max(kMax, kBase);
+            }
+            if (mode === "mode4" && isFinite(kEff)) {
+                kMin = Math.min(kMin, kEff);
+                kMax = Math.max(kMax, kEff);
+            }
+        }
+
+        if (isFinite(kConst)) {
+            kMin = Math.min(kMin, kConst);
+            kMax = Math.max(kMax, kConst);
+        }
+
+        let currentTc = null;
+        let currentK = null;
+        if (lastPlotState && lastPlotState.result) {
+            currentTc = lastPlotState.result.temperaturesC.fuelCenterline;
+            currentK = getFuelConductivity(currentTc, fuelType);
+            if (mode === "mode4") currentK *= burnupFactor;
+
+            if (isFinite(currentK)) {
+                kMin = Math.min(kMin, currentK);
+                kMax = Math.max(kMax, currentK);
+            }
+        }
+
+        if (!isFinite(kMin) || !isFinite(kMax)) return;
+        if (Math.abs(kMax - kMin) < 1e-9) {
+            kMax = kMin + 1.0;
+        }
+
+        const pad = 0.10 * (kMax - kMin);
+        const yMin = Math.max(0, kMin - pad);
+        const yMax = kMax + pad;
+
+        function xPix(T_C) {
+            return margin.left + (T_C - TminC) / (TmaxC - TminC) * plotW;
+        }
+
+        function yPix(k) {
+            return margin.top + (1 - (k - yMin) / (yMax - yMin)) * plotH;
+        }
+
+        // Grid
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.font = "12px Arial";
+        ctx.fillStyle = textColor;
+
+        for (let i = 0; i <= 5; i++) {
+            const T = TminC + (TmaxC - TminC) * i / 5;
+            const x = xPix(T);
+            ctx.beginPath();
+            ctx.moveTo(x, margin.top);
+            ctx.lineTo(x, h - margin.bottom);
+            ctx.stroke();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(`${Math.round(T)}`, x, h - margin.bottom + 8);
+        }
+
+        for (let i = 0; i <= 5; i++) {
+            const kval = yMin + (yMax - yMin) * i / 5;
+            const y = yPix(kval);
+            ctx.beginPath();
+            ctx.moveTo(margin.left, y);
+            ctx.lineTo(w - margin.right, y);
+            ctx.stroke();
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${kval.toFixed(1)}`, margin.left - 8, y);
+        }
+
+        // Axes
+        ctx.strokeStyle = textColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, margin.top);
+        ctx.lineTo(margin.left, h - margin.bottom);
+        ctx.lineTo(w - margin.right, h - margin.bottom);
+        ctx.stroke();
+
+        // Axis labels
+        ctx.fillStyle = textColor;
+        ctx.font = "bold 12px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText("Temperature, T [°C]", margin.left + plotW / 2, h - 10);
+
+        ctx.save();
+        ctx.translate(18, margin.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.fillText("Conductivity, k [W/m·K]", 0, 0);
+        ctx.restore();
+
+        // Mode 1 constant-k reference line
+        if (isFinite(kConst) && kConst >= yMin && kConst <= yMax) {
+            const yConst = yPix(kConst);
+            ctx.save();
+            ctx.setLineDash([7, 5]);
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(margin.left, yConst);
+            ctx.lineTo(w - margin.right, yConst);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "11px Arial";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "bottom";
+            ctx.fillText(`Mode 1 constant k = ${kConst.toFixed(2)}`, w - margin.right - 4, yConst - 5);
+        }
+
+        // Base k(T) curve
+        ctx.strokeStyle = headingColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ptsBase.forEach((p, i) => {
+            const x = xPix(p.T_C);
+            const y = yPix(p.k);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Mode 4 corrected curve
+        if (mode === "mode4") {
+            ctx.save();
+            ctx.setLineDash([10, 5]);
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ptsEff.forEach((p, i) => {
+                const x = xPix(p.T_C);
+                const y = yPix(p.k);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "11px Arial";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            ctx.fillText(`Mode 4 effective k(T,Bu), Bu = ${burnup.toFixed(0)} GWd/tHM`, margin.left + 6, margin.top + 6);
+        }
+
+        // Current marker
+        if (currentTc !== null && isFinite(currentK) && currentTc >= TminC && currentTc <= TmaxC) {
+            const x = xPix(currentTc);
+            const y = yPix(currentK);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, 2 * Math.PI);
+            ctx.fill();
+
+            ctx.strokeStyle = headingColor;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        }
+
+        // Fixed legend box for current k so it always stays visible
+        if (isFinite(currentK)) {
+            const legendText = mode === "mode4"
+                ? `Solver uses k_eff(T,Bu) = ${currentK.toFixed(2)} W/m·K`
+                : `Solver uses k(T) = ${currentK.toFixed(2)} W/m·K`;
+            ctx.font = "bold 11px Arial";
+            const legendW = ctx.measureText(legendText).width + 14;
+            const legendH = 20;
+            const legendX = w - margin.right - legendW;
+            const legendY = margin.top + (mode === "mode4" ? 20 : 6);
+
+            ctx.fillStyle = "rgba(0,0,0,0.82)";
+            ctx.fillRect(legendX, legendY, legendW, legendH);
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(legendX, legendY, legendW, legendH);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(legendText, legendX + 7, legendY + legendH / 2);
+        }
+    }
+
+
+    function drawOverlay(result, hoverState = null) {
+        const canvas = document.getElementById("overlayCanvas");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (hoverState && hoverState.inside) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(hoverState.x, hoverState.y, 4, 0, 2 * Math.PI);
+            ctx.stroke();
+        }
+    }
+
+    function drawTemperatureField(result) {
+        const canvas = document.getElementById("tempCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        const rFuel = result.geometry.fuelRadiusM;
+        const rBondOuter = result.geometry.claddingInnerRadiusM;
+        const rCladOuter = result.geometry.claddingOuterRadiusM;
+
+        const Tcool = result.temperaturesC.coolant;
+        const TcladOut = result.temperaturesC.claddingOuter;
+        const TcladIn = result.temperaturesC.claddingInner;
+        const TfuelSurf = result.temperaturesC.fuelSurface;
+        const Tcenter = result.temperaturesC.fuelCenterline;
+
+        const scale = 145 / rCladOuter;
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < w; i++) {
+            for (let j = 0; j < h; j++) {
+                const dx = (i - cx) / scale;
+                const dy = (j - cy) / scale;
+                const r = Math.sqrt(dx * dx + dy * dy);
+
+                let T = null;
+
+                if (r <= rFuel) {
+                    const frac = (r / rFuel) ** 2;
+                    T = Tcenter - (Tcenter - TfuelSurf) * frac;
+                } else if (r <= rBondOuter) {
+                    const frac = (r - rFuel) / (rBondOuter - rFuel);
+                    T = TfuelSurf - (TfuelSurf - TcladIn) * frac;
+                } else if (r <= rCladOuter) {
+                    const frac = (r - rBondOuter) / (rCladOuter - rBondOuter);
+                    T = TcladIn - (TcladIn - TcladOut) * frac;
+                }
+
+                if (T !== null) {
+                    ctx.fillStyle = getTemperatureColor(T, Tcool, Tcenter);
+                    ctx.fillRect(i, j, 1, 1);
+                }
+            }
+        }
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.2;
+        [rFuel, rBondOuter, rCladOuter].forEach(r => {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * scale, 0, 2 * Math.PI);
+            ctx.stroke();
+        });
+
+        function drawBadge(x, y, text) {
+            ctx.font = "12px Arial";
+            const padX = 5;
+            const boxH = 18;
+            const textWidth = ctx.measureText(text).width;
+            const boxW = textWidth + padX * 2;
+
+            ctx.fillStyle = "rgba(0,0,0,0.72)";
+            ctx.fillRect(x, y - boxH + 2, boxW, boxH);
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(x, y - boxH + 2, boxW, boxH);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(text, x + padX, y);
+        }
+
+        drawBadge(cx + 8, cy - 8, `Tc ${Tcenter.toFixed(0)}`);
+        drawBadge(cx + rFuel * scale * 0.55, cy + 22, `Ts ${TfuelSurf.toFixed(0)}`);
+        drawBadge(cx + rBondOuter * scale * 0.50, cy + 46, `Ti ${TcladIn.toFixed(0)}`);
+        drawBadge(cx + rCladOuter * scale * 0.40, cy + 70, `To ${TcladOut.toFixed(0)}`);
+
+        drawColorBar(Tcool, Tcenter);
+
+        lastPlotState = {
+            result,
+            cx,
+            cy,
+            scale,
+            rFuel,
+            rBondOuter,
+            rCladOuter,
+            Tcool,
+            TcladOut,
+            TcladIn,
+            TfuelSurf,
+            Tcenter
+        };
+
+        drawOverlay(result, null);
+    }
+
+    function getHoverInfo(px, py) {
+        if (!lastPlotState) return null;
+
+        const {
+            cx, cy, scale, rFuel, rBondOuter, rCladOuter,
+            Tcool, TcladOut, TcladIn, TfuelSurf, Tcenter
+        } = lastPlotState;
+
+        const dx = (px - cx) / scale;
+        const dy = (py - cy) / scale;
+        const r = Math.sqrt(dx * dx + dy * dy);
+
+        let region = "Coolant";
+        let T = Tcool;
+        let inside = false;
+
+        if (r <= rFuel) {
+            const frac = (r / rFuel) ** 2;
+            T = Tcenter - (Tcenter - TfuelSurf) * frac;
+            region = "Fuel";
+            inside = true;
+        } else if (r <= rBondOuter) {
+            const frac = (r - rFuel) / (rBondOuter - rFuel);
+            T = TfuelSurf - (TfuelSurf - TcladIn) * frac;
+            region = "Bond";
+            inside = true;
+        } else if (r <= rCladOuter) {
+            const frac = (r - rBondOuter) / (rCladOuter - rBondOuter);
+            T = TcladIn - (TcladIn - TcladOut) * frac;
+            region = "Cladding";
+            inside = true;
+        }
+
+        return {
+            radius: r,
+            region,
+            temperature: T,
+            inside
+        };
+    }
+
+    function setupHover() {
+        const overlay = document.getElementById("overlayCanvas");
+        const hoverBox = document.getElementById("hoverBox");
+
+        overlay.addEventListener("mousemove", (e) => {
+            const rect = overlay.getBoundingClientRect();
+            const scaleX = overlay.width / rect.width;
+            const scaleY = overlay.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+
+            const info = getHoverInfo(x, y);
+            if (!info || !lastPlotState) return;
+
+            drawOverlay(lastPlotState.result, { x, y, inside: info.inside });
+
+            hoverBox.style.display = "block";
+            hoverBox.style.left = `${e.clientX - rect.left}px`;
+            hoverBox.style.top = `${e.clientY - rect.top}px`;
+            hoverBox.innerHTML =
+                `Region: ${info.region}<br>` +
+                `r = ${info.radius.toExponential(3)} m<br>` +
+                `T = ${info.temperature.toFixed(1)} °C`;
+        });
+
+        overlay.addEventListener("mouseleave", () => {
+            hoverBox.style.display = "none";
+            if (lastPlotState) {
+                drawOverlay(lastPlotState.result, null);
+            }
+        });
+    }
+
+
+    function sampleTemperatureAtRadius(r, result) {
+        const rFuel = result.geometry.fuelRadiusM;
+        const rBondOuter = result.geometry.claddingInnerRadiusM;
+        const rCladOuter = result.geometry.claddingOuterRadiusM;
+
+        const Tcool = result.temperaturesC.coolant;
+        const TcladOut = result.temperaturesC.claddingOuter;
+        const TcladIn = result.temperaturesC.claddingInner;
+        const TfuelSurf = result.temperaturesC.fuelSurface;
+        const Tcenter = result.temperaturesC.fuelCenterline;
+
+        if (r <= rFuel) {
+            const mode = document.getElementById("modelModeSelect").value;
+
+            if (mode === "mode1") {
+                const fuelType = document.getElementById("fuelType").value;
+                const kConst = getFuelProperties(fuelType).k;
+                if (isFinite(kConst) && kConst > 0 && rFuel > 0) {
+                    const deltaTfuel = Tcenter - TfuelSurf;
+                    return TfuelSurf + deltaTfuel * (1.0 - (r * r) / (rFuel * rFuel));
+                }
+            }
+
+            const frac = (r / rFuel) ** 2;
+            return Tcenter - (Tcenter - TfuelSurf) * frac;
+        }
+        if (r <= rBondOuter) {
+            const frac = (r - rFuel) / (rBondOuter - rFuel || 1);
+            return TfuelSurf - (TfuelSurf - TcladIn) * frac;
+        }
+        if (r <= rCladOuter) {
+            const frac = (r - rBondOuter) / (rCladOuter - rBondOuter || 1);
+            return TcladIn - (TcladIn - TcladOut) * frac;
+        }
+        return Tcool;
+    }
+
+    function drawAxes(ctx, x0, y0, plotW, plotH, xLabel, yLabel) {
+        const styles = getComputedStyle(document.body);
+        const axisColor = styles.getPropertyValue('--text').trim() || '#e8edf3';
+        const gridColor = styles.getPropertyValue('--result-border').trim() || '#2e3946';
+
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const y = y0 + (plotH * i / 4);
+            ctx.beginPath();
+            ctx.moveTo(x0, y);
+            ctx.lineTo(x0 + plotW, y);
+            ctx.stroke();
+        }
+        for (let i = 0; i <= 5; i++) {
+            const x = x0 + (plotW * i / 5);
+            ctx.beginPath();
+            ctx.moveTo(x, y0);
+            ctx.lineTo(x, y0 + plotH);
+            ctx.stroke();
+        }
+
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 + plotH);
+        ctx.lineTo(x0 + plotW, y0 + plotH);
+        ctx.lineTo(x0 + plotW, y0);
+        ctx.stroke();
+
+        ctx.fillStyle = axisColor;
+        ctx.font = '12px Arial';
+        ctx.fillText(xLabel, x0 + plotW / 2 - 28, y0 + plotH + 26);
+
+        ctx.save();
+        ctx.translate(18, y0 + plotH / 2 + 28);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(yLabel, 0, 0);
+        ctx.restore();
+    }
+
+    function drawRadialProfile(result) {
+        const canvas = document.getElementById('profileCanvas');
+        const ctx = canvas.getContext('2d');
+        const styles = getComputedStyle(document.body);
+        const textColor = styles.getPropertyValue('--text').trim() || '#e8edf3';
+        const borderColor = styles.getPropertyValue('--result-border').trim() || '#2e3946';
+        const panelColor = styles.getPropertyValue('--panel-bg').trim() || '#1b222c';
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = panelColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const pad = { left: 58, right: 18, top: 18, bottom: 42 };
+        const plotW = canvas.width - pad.left - pad.right;
+        const plotH = canvas.height - pad.top - pad.bottom;
+        const x0 = pad.left;
+        const y0 = pad.top;
+
+        const rMax = result.geometry.claddingOuterRadiusM * 1.18;
+        const Tmin = result.temperaturesC.coolant;
+        const Tmax = result.temperaturesC.fuelCenterline;
+        const Tspan = Math.max(Tmax - Tmin, 1e-6);
+
+        drawAxes(ctx, x0, y0, plotW, plotH, 'Radius, r [mm]', 'Temperature [°C]');
+
+        ctx.fillStyle = textColor;
+        ctx.font = '11px Arial';
+        for (let i = 0; i <= 5; i++) {
+            const x = x0 + plotW * i / 5;
+            const rmm = (rMax * i / 5) * 1000;
+            ctx.fillText(rmm.toFixed(2), x - 10, y0 + plotH + 15);
+        }
+        for (let i = 0; i <= 4; i++) {
+            const y = y0 + plotH * i / 4;
+            const T = Tmax - Tspan * i / 4;
+            ctx.fillText(T.toFixed(0), x0 - 40, y + 4);
+        }
+
+        const boundaries = [
+            { r: result.geometry.fuelRadiusM, label: 'Fuel' },
+            { r: result.geometry.claddingInnerRadiusM, label: 'Bond' },
+            { r: result.geometry.claddingOuterRadiusM, label: 'Clad' }
+        ];
+
+        ctx.strokeStyle = borderColor;
+        ctx.setLineDash([5, 4]);
+        boundaries.forEach((b, idx) => {
+            const x = x0 + (b.r / rMax) * plotW;
+            ctx.beginPath();
+            ctx.moveTo(x, y0);
+            ctx.lineTo(x, y0 + plotH);
+            ctx.stroke();
+            ctx.fillStyle = textColor;
+            ctx.fillText(b.label, Math.min(x + 4, x0 + plotW - 28), y0 + 14 + idx * 14);
+        });
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        for (let i = 0; i <= 220; i++) {
+            const r = rMax * i / 220;
+            const T = sampleTemperatureAtRadius(r, result);
+            const x = x0 + (r / rMax) * plotW;
+            const y = y0 + ((Tmax - T) / Tspan) * plotH;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.lineWidth = 2.4;
+        const [r, g, b] = interpolateColor(COLOR_STOPS, 0.82);
+        ctx.strokeStyle = `rgb(${r},${g},${b})`;
+        ctx.stroke();
+
+        const keyPoints = [
+            { r: 0, T: result.temperaturesC.fuelCenterline, label: 'Tc' },
+            { r: result.geometry.fuelRadiusM, T: result.temperaturesC.fuelSurface, label: 'Ts' },
+            { r: result.geometry.claddingInnerRadiusM, T: result.temperaturesC.claddingInner, label: 'Ti' },
+            { r: result.geometry.claddingOuterRadiusM, T: result.temperaturesC.claddingOuter, label: 'To' }
+        ];
+        keyPoints.forEach((p) => {
+            const x = x0 + (p.r / rMax) * plotW;
+            const y = y0 + ((Tmax - p.T) / Tspan) * plotH;
+            ctx.beginPath();
+            ctx.arc(x, y, 3.6, 0, Math.PI * 2);
+            ctx.fillStyle = textColor;
+            ctx.fill();
+            ctx.fillText(p.label, x + 5, y - 6);
+        });
+    }
+
+    function drawDeltaBreakdown(result) {
+        const canvas = document.getElementById('deltaBarCanvas');
+        const ctx = canvas.getContext('2d');
+        const styles = getComputedStyle(document.body);
+        const textColor = styles.getPropertyValue('--text').trim() || '#e8edf3';
+        const borderColor = styles.getPropertyValue('--result-border').trim() || '#2e3946';
+        const panelColor = styles.getPropertyValue('--panel-bg').trim() || '#1b222c';
+        const resultBg = styles.getPropertyValue('--result-bg').trim() || '#151b22';
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = panelColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const items = [
+            { key: 'fuel', label: 'Fuel', value: result.temperatureDropsC.fuel },
+            { key: 'bond', label: 'Bond', value: result.temperatureDropsC.bond },
+            { key: 'cladding', label: 'Cladding', value: result.temperatureDropsC.cladding },
+            { key: 'convection', label: 'Convection', value: result.temperatureDropsC.convection }
+        ];
+        const total = items.reduce((s, item) => s + item.value, 0) || 1;
+        const x0 = 28;
+        const y0 = 42;
+        const totalW = canvas.width - 56;
+        const barH = 38;
+
+        ctx.fillStyle = resultBg;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1;
+        ctx.fillRect(x0, y0, totalW, barH);
+        ctx.strokeRect(x0, y0, totalW, barH);
+
+        let cursor = x0;
+        const legendItems = [];
+
+        items.forEach((item, idx) => {
+            const frac = item.value / total;
+            const segW = totalW * frac;
+            const colorFrac = idx / Math.max(items.length - 1, 1);
+            const [rr, gg, bb] = interpolateColor(COLOR_STOPS, colorFrac);
+            const fillColor = `rgb(${rr},${gg},${bb})`;
+
+            ctx.fillStyle = fillColor;
+            ctx.fillRect(cursor, y0, segW, barH);
+            ctx.strokeStyle = panelColor;
+            ctx.strokeRect(cursor, y0, segW, barH);
+
+            ctx.fillStyle = '#111';
+            ctx.font = 'bold 12px Arial';
+            const mainLabel = `${item.label}`;
+            const subLabel = `${item.value.toFixed(1)}°C`;
+            if (segW > 92) {
+                ctx.fillText(mainLabel, cursor + 8, y0 + 16);
+                ctx.fillText(subLabel, cursor + 8, y0 + 31);
+            } else if (segW > 56) {
+                ctx.fillText(item.value.toFixed(1), cursor + 6, y0 + 24);
+            }
+
+            legendItems.push({
+                color: fillColor,
+                text: `${item.label} ${item.value.toFixed(1)}°C (${(frac * 100).toFixed(1)}%)`
+            });
+
+            cursor += segW;
+        });
+
+        ctx.fillStyle = textColor;
+        ctx.font = '12px Arial';
+        ctx.fillText(`Total ΔT = ${total.toFixed(1)} °C`, x0, 22);
+        ctx.fillText('Segment width is proportional to contribution.', x0 + 150, 22);
+
+        const legendY = y0 + barH + 18;
+        const itemBox = 14;
+        const colGap = 18;
+        const rowGap = 20;
+        const colW = (canvas.width - 2 * x0 - colGap) / 2;
+
+        ctx.font = '11px Arial';
+        legendItems.forEach((entry, i) => {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const lx = x0 + col * (colW + colGap);
+            const ly = legendY + row * rowGap;
+
+            ctx.fillStyle = entry.color;
+            ctx.fillRect(lx, ly - 10, itemBox, itemBox);
+            ctx.strokeStyle = borderColor;
+            ctx.strokeRect(lx, ly - 10, itemBox, itemBox);
+
+            ctx.fillStyle = textColor;
+            ctx.fillText(entry.text, lx + itemBox + 8, ly + 1);
+        });
+    }
+
+    function renderAllVisuals(result) {
+        renderResults(result);
+        updateResultHighlights(result);
+        updateDashboardInsights(result);
+        updateComparePanels(result);
+        updateModeHelp();
+
+
+
+
+
+
+        drawTemperatureField(result);
+        drawConductivityChart();
+        drawAxialPowerChart();
+        drawRadialProfile(result);
+        drawDeltaBreakdown(result);
+        drawBurnupTrendChart();
+    }
+
+    function calculateAndDisplay() {
+        const validation = validateInputs();
+
+        if (!validation.valid) {
+            setStatus(validation.errors, "error");
+            return;
+        }
+
+        if (validation.warnings.length > 0) {
+            setStatus(validation.warnings, "warning");
+        } else {
+            setStatus(validation.infos, "info");
+        }
+
+        const inputs = collectInputs();
+        const result = computeFuelPinTemperatures(inputs);
+        renderAllVisuals(result);
+
+        console.log("Computed result object:", result);
+    }
+
+    linkSliderAndInput("linearPower", "linearPowerSlider");
+    linkSliderAndInput("coolantTemp", "coolantTempSlider");
+    linkSliderAndInput("fuelRadius", "fuelRadiusSlider");
+    linkSliderAndInput("bondThickness", "bondThicknessSlider");
+    linkSliderAndInput("cladThickness", "cladThicknessSlider");
+    linkSliderAndInput("axialPos", "axialPosSlider");
+    linkSliderAndInput("burnup", "burnupSlider");
+
+    updateBondThicknessMode();
+    updateModeUI();
+    validateLive();
+    setupHover();
+
+
+    document.getElementById("modelModeSelect").addEventListener("change", () => {
+        updateModeUI();
+        calculateAndDisplay();
+        drawAxialPowerChart();
+    });
+
+    document.getElementById("axialPos").addEventListener("input", () => {
+        if (document.getElementById("modelModeSelect").value === "mode3") {
+            calculateAndDisplay();
+            drawAxialPowerChart();
+        }
+    });
+
+
+    document.getElementById("burnup").addEventListener("input", () => {
+        if (document.getElementById("modelModeSelect").value === "mode4") {
+            calculateAndDisplay();
+        }
+    });
+
+    document.getElementById("burnupSlider").addEventListener("input", () => {
+        if (document.getElementById("modelModeSelect").value === "mode4") {
+            calculateAndDisplay();
+        }
+    });
+
+    document.getElementById("axialPosSlider").addEventListener("input", () => {
+        if (document.getElementById("modelModeSelect").value === "mode3") {
+            calculateAndDisplay();
+            drawAxialPowerChart();
+        }
+    });
+
+
+    const initialInputs = collectInputs();
+    const initialResult = computeFuelPinTemperatures(initialInputs);
+    renderAllVisuals(initialResult);
+
+    
+    document.getElementById("fuelType").addEventListener("change", () => {
+        drawConductivityChart();
+    });
+
+    document.getElementById("linearPower").addEventListener("input", () => {
+        drawConductivityChart();
+    });
+
+    document.getElementById("coolantTemp").addEventListener("input", () => {
+        drawConductivityChart();
+    });
+
+
+    window.addEventListener("resize", () => {
+        const inputs = collectInputs();
+        const result = computeFuelPinTemperatures(inputs);
+        renderAllVisuals(result);
+    });
+</script>
+
+</body>
+</html>
